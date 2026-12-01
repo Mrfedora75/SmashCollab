@@ -24,7 +24,7 @@ describe("typescript-estree minimatch pin", () => {
   it("resolves the patched nested minimatch and leaves the ESLint 3.x copy in place", () => {
     const nested = requireFromEstree("minimatch/package.json") as { version: string };
     const root = requireFromRoot("minimatch/package.json") as { version: string };
-    expect(nested.version).toBe("11.0.5");
+    expect(nested.version).toBe("11.0.10");
     expect(root.version).toBe("3.1.5");
   });
 
