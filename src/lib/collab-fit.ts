@@ -107,8 +107,8 @@ function nichePoints(shared: number, viewerCount: number): number {
   return Math.round(coverage * NICHE_COVERAGE + depth * NICHE_DEPTH);
 }
 
-function sizePoints(viewerSubs: number, creatorSubs: number): number {
-  if (!(viewerSubs > 0) || !(creatorSubs > 0)) return 0;
+function sizePoints(viewerSubs: number, creatorSubs: number | null): number {
+  if (!(viewerSubs > 0) || creatorSubs == null || !(creatorSubs > 0)) return 0;
   const gap = Math.abs(bracketIndex(viewerSubs) - bracketIndex(creatorSubs));
   let points = gap === 0 ? 12 : gap === 1 ? 5 : 0;
   const ratio =
@@ -181,11 +181,13 @@ export function collabFit(
   const niches = nichePoints(shared.length, viewerNiches.size);
   const size = sizePoints(viewer.subscribers, creator.subscribers);
   const place = placeScore(viewer, creator);
-  const reach = logCloseness(viewer.avgViews ?? 0, creator.avgViews, 5);
+  const reach = logCloseness(viewer.avgViews ?? 0, creator.avgViews ?? 0, 5);
   const viewerRate =
     viewer.subscribers > 0 ? (viewer.avgViews ?? 0) / viewer.subscribers : 0;
   const creatorRate =
-    creator.subscribers > 0 ? creator.avgViews / creator.subscribers : 0;
+    creator.subscribers != null && creator.subscribers > 0 && creator.avgViews != null
+      ? creator.avgViews / creator.subscribers
+      : 0;
   const activity = logCloseness(viewerRate, creatorRate, 3);
   const parts: FitParts = {
     niches,

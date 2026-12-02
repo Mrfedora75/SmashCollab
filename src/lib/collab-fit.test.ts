@@ -278,6 +278,42 @@ describe("Collab fit sort", () => {
     ).toEqual(["b", "s"]);
   });
 
+  it("sorts an unknown subscriber count below a real 0 and still filters by bracket", () => {
+    const zero = creator({ id: "zero", channel: "@zero", subscribers: 0, avgViews: 0 });
+    const unknown = creator({
+      id: "unknown",
+      channel: "@unknown",
+      subscribers: null,
+      subscribersKnown: false,
+      avgViews: null,
+    });
+    const hidden = creator({
+      id: "hidden",
+      channel: "@hidden",
+      subscribers: null,
+      subscribersKnown: false,
+      subscribersHidden: true,
+      avgViews: 5,
+    });
+    expect(
+      visibleCreators({ ...deck, sort: "subs", me: viewer }, [unknown, hidden, zero]).unseen.map((item) => item.id),
+    ).toEqual(["zero", "unknown", "hidden"]);
+    expect(
+      visibleCreators({ ...deck, sort: "views", me: viewer }, [unknown, zero]).unseen.map((item) => item.id),
+    ).toEqual(["zero", "unknown"]);
+    const big = creator({ id: "b", channel: "@big", subscribers: 90_000, avgViews: 100 });
+    expect(
+      visibleCreators({ ...deck, sort: "subs", minBracket: 1, me: viewer }, [unknown, big]).unseen.map(
+        (item) => item.id,
+      ),
+    ).toEqual(["b"]);
+    expect(
+      visibleCreators({ ...deck, sort: "subs", minBracket: 0, maxBracket: 0, me: viewer }, [unknown, big]).unseen.map(
+        (item) => item.id,
+      ),
+    ).toEqual(["unknown"]);
+  });
+
   it("falls back to A–Z when the viewer has no niches, even if stored fit differs", () => {
     const { unseen } = visibleCreators(
       { ...deck, me: { ...viewer, niches: [] } },

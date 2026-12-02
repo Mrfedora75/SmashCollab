@@ -38,7 +38,8 @@ export function profileFromDoc(data: Record<string, unknown> | null | undefined)
             : 0,
     subscribersKnown: data.subscriberCount === null ? false : undefined,
     subscribersHidden: data.subscriberCount === null ? true : undefined,
-    avgViews: typeof data.avgViews === "number" ? data.avgViews : 0,
+    avgViews: typeof data.avgViews === "number" && Number.isFinite(data.avgViews) ? data.avgViews : 0,
+    avgViewsKnown: typeof data.avgViews === "number" && Number.isFinite(data.avgViews),
     niches,
     bio: str(data.bio).slice(0, 150),
     avatar: str(data.avatar) || null,
@@ -114,6 +115,19 @@ export function reverifiedAvatar(
 }
 
 /**
+ * Average views are unknown only when YouTube did not return statistics. That case arrives
+ * as 0 views plus an unknown, non-hidden subscriber count. A hidden count can still have a
+ * real average, including a true 0.
+ */
+export function avgViewsWereMeasured(input: {
+  subscribersKnown?: boolean;
+  subscribersHidden?: boolean;
+  avgViews: number;
+}): boolean {
+  return !(input.subscribersKnown === false && input.subscribersHidden !== true && input.avgViews === 0);
+}
+
+/**
  * Profile rebuilt after a YouTube re-verify: channel stats come from verification, everything
  * the creator set (niches, bio, location, photo, name, age confirmation) is kept.
  */
@@ -140,6 +154,8 @@ export function reverifiedProfile(
     subscribersKnown: statsMissing ? existing.subscribersKnown : verified.subscribersKnown,
     subscribersHidden: verified.subscribersHidden === true ? true : statsMissing ? existing.subscribersHidden : false,
     avgViews: statsMissing && verified.avgViews === 0 ? existing.avgViews : verified.avgViews,
+    avgViewsKnown:
+      statsMissing && verified.avgViews === 0 ? existing.avgViewsKnown : avgViewsWereMeasured(verified),
     niches: existing.niches,
     bio: existing.bio,
     avatar: reverifiedAvatar(existing, verified),

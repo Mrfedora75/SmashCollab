@@ -14,6 +14,8 @@ export type DeskProfile = {
   /** True when the channel hides its subscriber count. */
   subscribersHidden?: boolean;
   avgViews: number;
+  /** False when average views were never returned. Absent on older saved profiles. */
+  avgViewsKnown?: boolean;
   niches: string[];
   bio: string;
   avatar: string | null;
@@ -96,6 +98,7 @@ export function loadProfile(): DeskProfile | null {
       subscribersKnown: parsed.subscribersKnown === false ? false : undefined,
       subscribersHidden: parsed.subscribersHidden === true ? true : undefined,
       avgViews: typeof parsed.avgViews === "number" ? parsed.avgViews : 0,
+      ...(parsed.avgViewsKnown === false ? { avgViewsKnown: false as const } : parsed.avgViewsKnown === true ? { avgViewsKnown: true as const } : {}),
       niches,
       bio: typeof parsed.bio === "string" ? parsed.bio.slice(0, 150) : "",
       avatar,

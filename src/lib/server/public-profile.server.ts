@@ -19,12 +19,52 @@ export type ChannelRecord = {
   channelId: string;
   channel: string | null;
   email: string | null;
-  /** null when the channel hides its subscriber count or it has never been verified. */
+  /** Public count, including a real 0. Null when hidden, unusable, or never fetched. */
   subscriberCount: number | null;
-  /** null when YouTube did not return statistics for this verification. */
+  /** True only when subscriberCount is a public number (including 0). */
+  subscribersKnown: boolean;
+  /** True when the channel hides its subscriber count. */
+  subscribersHidden: boolean;
+  /** Null when YouTube did not return statistics. A real 0 is kept. */
   avgViews: number | null;
   uid: string | null;
 };
+
+/**
+ * Read a channel document into the three public states: a real count (including 0),
+ * hidden (hiddenSubscriberCount, stored as null), and unavailable (statistics never written).
+ * Older documents have no subscribersHidden flag: an explicit null count is hidden, a missing
+ * field means the statistics were never stored.
+ */
+export function channelAudience(doc: Record<string, Plain> | null | undefined): {
+  subscriberCount: number | null;
+  subscribersKnown: boolean;
+  subscribersHidden: boolean;
+  avgViews: number | null;
+} {
+  if (!doc) {
+    return { subscriberCount: null, subscribersKnown: false, subscribersHidden: false, avgViews: null };
+  }
+  const rawSubs = doc.subscriberCount;
+  const subscriberCount =
+    typeof rawSubs === "number" && Number.isFinite(rawSubs) && rawSubs >= 0 ? Math.floor(rawSubs) : null;
+  const rawViews = doc.avgViews;
+  const avgViews =
+    typeof rawViews === "number" && Number.isFinite(rawViews) && rawViews >= 0 ? Math.floor(rawViews) : null;
+  if (doc.subscribersHidden === true) {
+    return { subscriberCount: null, subscribersKnown: false, subscribersHidden: true, avgViews };
+  }
+  if (subscriberCount != null) {
+    return { subscriberCount, subscribersKnown: true, subscribersHidden: false, avgViews };
+  }
+  if (doc.subscribersHidden === false || rawSubs === null) {
+    // Explicit null with the flag off: statistics came back without a public count.
+    // Explicit null with no flag: a hidden count stored before the flag existed.
+    const hidden = doc.subscribersHidden !== false;
+    return { subscriberCount: null, subscribersKnown: false, subscribersHidden: hidden, avgViews };
+  }
+  return { subscriberCount: null, subscribersKnown: false, subscribersHidden: false, avgViews };
+}
 
 export function channelPath(channelId: string): string {
   return `channels/${safeDocId(channelId)}`;
@@ -41,13 +81,15 @@ function str(value: Plain | undefined): string | null {
 export async function readChannelRecord(channelId: string, get = getDocument): Promise<ChannelRecord | null> {
   const doc = await get(channelPath(channelId));
   if (!doc) return null;
-  const subs = doc.subscriberCount;
+  const audience = channelAudience(doc);
   return {
     channelId,
     channel: str(doc.channel),
     email: str(doc.email),
-    subscriberCount: typeof subs === "number" && Number.isFinite(subs) && subs >= 0 ? Math.floor(subs) : null,
-    avgViews: typeof doc.avgViews === "number" && Number.isFinite(doc.avgViews) && doc.avgViews >= 0 ? Math.floor(doc.avgViews) : null,
+    subscriberCount: audience.subscriberCount,
+    subscribersKnown: audience.subscribersKnown,
+    subscribersHidden: audience.subscribersHidden,
+    avgViews: audience.avgViews,
     uid: str(doc.uid),
   };
 }
@@ -94,9 +136,13 @@ export function verifiedChannelFields(channel: {
     verifiedAt: channel.now ?? Date.now(),
   };
   if (channel.statisticsAvailable === false) return fields;
+  const hidden = channel.subscribersHidden === true;
   fields.avgViews = Math.max(0, Math.floor(channel.avgViews));
+  // Written on every statistics fetch so a channel that later publishes its count
+  // clears a previous hidden flag (writes are merged, not replaced).
+  fields.subscribersHidden = hidden;
   fields.subscriberCount =
-    channel.subscribersHidden || channel.subscribersKnown === false
+    hidden || channel.subscribersKnown === false
       ? null
       : Math.max(0, Math.floor(channel.subscribers));
   return fields;

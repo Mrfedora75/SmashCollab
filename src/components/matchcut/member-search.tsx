@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Search, X } from "lucide-react";
 import { bracketOf, isPlusChannel, type Creator } from "@/data/creators";
-import { formatCount } from "@/lib/format";
+import { creatorSubscriberSearch } from "@/lib/format";
 import { useDeck } from "@/lib/deck-store";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
 import { CardFace } from "@/components/matchcut/card-face";
@@ -89,7 +89,7 @@ export function MemberSearch({
                     {creator.plus ? <PlusBadge /> : null}
                   </p>
                   <p className="mt-1 text-sm text-muted">
-                    {creator.name} · {bracketOf(creator.subscribers).label} · {formatCount(creator.subscribers)} subs
+                    {creator.name} · {bracketOf(creator.subscribers).label} · {creatorSubscriberSearch(creator)}
                   </p>
                   {creator.niches.length > 0 || creator.state || creator.county ? (
                     <p className="mt-1 text-sm text-muted">

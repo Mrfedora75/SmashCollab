@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { fillFromSaved, profileFromDoc, reverifiedAvatar, reverifiedProfile, reverifiedDisplayName } from "@/lib/profile-merge";
+import {
+  avgViewsWereMeasured,
+  fillFromSaved,
+  profileFromDoc,
+  reverifiedAvatar,
+  reverifiedProfile,
+  reverifiedDisplayName,
+} from "@/lib/profile-merge";
 import type { DeskProfile } from "@/components/matchcut/onboarding-storage";
 
 const fresh: DeskProfile = {
@@ -52,6 +59,16 @@ describe("profileFromDoc", () => {
     expect(p?.subscribers).toBe(0);
     expect(p?.subscribersKnown).toBe(false);
     expect(p?.subscribersHidden).toBe(true);
+  });
+
+  it("marks average views unavailable when the saved profile has no number", () => {
+    const missing = profileFromDoc({ channel: "@w", niches: ["A"], subscriberCount: 10 });
+    expect(missing?.avgViewsKnown).toBe(false);
+    const zero = profileFromDoc({ channel: "@w", niches: ["A"], subscriberCount: 0, avgViews: 0 });
+    expect(zero?.avgViews).toBe(0);
+    expect(zero?.avgViewsKnown).toBe(true);
+    expect(avgViewsWereMeasured({ subscribersKnown: false, avgViews: 0 })).toBe(false);
+    expect(avgViewsWereMeasured({ subscribersKnown: false, subscribersHidden: true, avgViews: 0 })).toBe(true);
   });
 
   it("returns null for unfinished profiles", () => {

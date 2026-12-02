@@ -26,9 +26,22 @@ export function verifiedPublicView(doc: Record<string, Plain>, record: ChannelRe
   const view = publicProfileView(doc) as Record<string, unknown>;
   view.channelId = typeof doc.verifiedChannelId === "string" ? doc.verifiedChannelId : "";
   if (record?.channel) view.channel = record.channel;
-  if (typeof record?.avgViews === "number") view.avgViews = record.avgViews;
-  else delete view.avgViews;
-  if (record?.subscriberCount != null) view.subscriberCount = record.subscriberCount;
+  // The profile copy of these fields is not the verified identity (avgViews is
+  // client-writable on create). Always send an explicit value so the client can
+  // tell a real 0 from hidden and from statistics that were never fetched.
+  delete view.subscriberCount;
+  delete view.avgViews;
+  if (!record) {
+    view.subscriberCount = null;
+    view.subscribersKnown = false;
+    view.subscribersHidden = false;
+    view.avgViews = null;
+    return view;
+  }
+  view.subscriberCount = record.subscribersKnown ? record.subscriberCount : null;
+  view.subscribersKnown = record.subscribersKnown;
+  view.subscribersHidden = record.subscribersHidden;
+  view.avgViews = record.avgViews;
   return view;
 }
 

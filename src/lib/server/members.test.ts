@@ -9,6 +9,7 @@ vi.mock("@/lib/server/firestore.server", async (importOriginal) => ({
 }));
 
 const { handleMembersRequest } = await import("@/lib/server/members.server");
+const { channelAudience } = await import("@/lib/server/public-profile.server");
 const { setFirebaseKeysForTests } = await import("@/lib/server/firebase-auth.server");
 let key: CryptoKey;
 
@@ -46,8 +47,17 @@ describe("GET /api/members", () => {
     );
     const body = (await res.json()) as { members: Record<string, unknown>[] };
     expect(query.mock.calls[0][2]).toBe(50);
-    expect(body.members).toEqual([{ id: "pub", channel: "@pub", channelId: "UCpub" }]);
-    expect(body.members[0]).not.toHaveProperty("avgViews");
+    expect(body.members).toEqual([
+      {
+        id: "pub",
+        channel: "@pub",
+        channelId: "UCpub",
+        subscriberCount: null,
+        subscribersKnown: false,
+        subscribersHidden: false,
+        avgViews: null,
+      },
+    ]);
   });
 
   it("shows the server channel record instead of a client-written handle", async () => {
@@ -70,6 +80,8 @@ describe("GET /api/members", () => {
       channel: "@real",
       email: null,
       subscriberCount: 40,
+      subscribersKnown: true,
+      subscribersHidden: false,
       avgViews: 12,
       uid: "pub",
     }));
@@ -80,7 +92,15 @@ describe("GET /api/members", () => {
     );
     const body = (await res.json()) as { members: Record<string, unknown>[] };
     expect(body.members).toEqual([
-      { id: "pub", channel: "@real", channelId: "UCpub", subscriberCount: 40, avgViews: 12 },
+      {
+        id: "pub",
+        channel: "@real",
+        channelId: "UCpub",
+        subscriberCount: 40,
+        subscribersKnown: true,
+        subscribersHidden: false,
+        avgViews: 12,
+      },
     ]);
     expect(JSON.stringify(body)).not.toContain("spoofed");
     expect(JSON.stringify(body)).not.toContain("999");
@@ -97,6 +117,8 @@ describe("GET /api/members", () => {
       channel: channelId === "UCp" ? "@p" : "@a",
       email: null,
       subscriberCount: 1,
+      subscribersKnown: true,
+      subscribersHidden: false,
       avgViews: 1,
       uid: channelId === "UCp" ? "paused" : "active",
     }));
@@ -110,5 +132,122 @@ describe("GET /api/members", () => {
     // Paused profiles are skipped before their channel record is even read.
     expect(readChannel).toHaveBeenCalledTimes(1);
     expect(readChannel).toHaveBeenCalledWith("UCa");
+  });
+
+  it("passes a real zero, a hidden count, and never-fetched statistics through as different values", async () => {
+    const docs = [
+      { id: "zero", data: { channel: "@spoof", subscriberCount: 9, avgViews: 999, ageConfirmed: true, verifiedChannelId: "UCzero" } },
+      { id: "hidden", data: { channel: "@spoof", subscriberCount: 9, avgViews: 999, ageConfirmed: true, verifiedChannelId: "UChidden" } },
+      { id: "none", data: { channel: "@spoof", subscriberCount: 9, avgViews: 999, ageConfirmed: true, verifiedChannelId: "UCnone" } },
+    ];
+    const query = vi.fn(async () => ({ docs, nextId: null }));
+    const readChannel = vi.fn(async (channelId: string) => {
+      if (channelId === "UCzero") {
+        return {
+          channelId,
+          channel: "@zero",
+          email: null,
+          subscriberCount: 0,
+          subscribersKnown: true,
+          subscribersHidden: false,
+          avgViews: 0,
+          uid: "zero",
+        };
+      }
+      if (channelId === "UChidden") {
+        return {
+          channelId,
+          channel: "@hidden",
+          email: null,
+          subscriberCount: null,
+          subscribersKnown: false,
+          subscribersHidden: true,
+          avgViews: 80,
+          uid: "hidden",
+        };
+      }
+      return {
+        channelId,
+        channel: "@none",
+        email: null,
+        subscriberCount: null,
+        subscribersKnown: false,
+        subscribersHidden: false,
+        avgViews: null,
+        uid: "none",
+      };
+    });
+    const res = await handleMembersRequest(
+      new Request("http://x/api/members", { headers: { Authorization: `Bearer ${await token("me")}` } }),
+      query,
+      readChannel,
+    );
+    const body = (await res.json()) as { members: Record<string, unknown>[] };
+    expect(body.members).toEqual([
+      {
+        id: "zero",
+        channel: "@zero",
+        channelId: "UCzero",
+        subscriberCount: 0,
+        subscribersKnown: true,
+        subscribersHidden: false,
+        avgViews: 0,
+      },
+      {
+        id: "hidden",
+        channel: "@hidden",
+        channelId: "UChidden",
+        subscriberCount: null,
+        subscribersKnown: false,
+        subscribersHidden: true,
+        avgViews: 80,
+      },
+      {
+        id: "none",
+        channel: "@none",
+        channelId: "UCnone",
+        subscriberCount: null,
+        subscribersKnown: false,
+        subscribersHidden: false,
+        avgViews: null,
+      },
+    ]);
+    expect(JSON.stringify(body)).not.toContain("spoof");
+    expect(JSON.stringify(body)).not.toContain("999");
+  });
+});
+
+describe("channelAudience", () => {
+  it("keeps a public 0, treats a stored null as hidden, and treats a missing field as never fetched", () => {
+    expect(channelAudience({ subscriberCount: 0, avgViews: 0 })).toEqual({
+      subscriberCount: 0,
+      subscribersKnown: true,
+      subscribersHidden: false,
+      avgViews: 0,
+    });
+    expect(channelAudience({ subscriberCount: null, avgViews: 80 })).toEqual({
+      subscriberCount: null,
+      subscribersKnown: false,
+      subscribersHidden: true,
+      avgViews: 80,
+    });
+    expect(channelAudience({ subscriberCount: null, subscribersHidden: false, avgViews: 80 })).toEqual({
+      subscriberCount: null,
+      subscribersKnown: false,
+      subscribersHidden: false,
+      avgViews: 80,
+    });
+    expect(channelAudience({ channel: "@x" })).toEqual({
+      subscriberCount: null,
+      subscribersKnown: false,
+      subscribersHidden: false,
+      avgViews: null,
+    });
+    expect(channelAudience({ subscribersHidden: true, subscriberCount: 1100, avgViews: 4 })).toEqual({
+      subscriberCount: null,
+      subscribersKnown: false,
+      subscribersHidden: true,
+      avgViews: 4,
+    });
   });
 });

@@ -477,6 +477,11 @@ export const useDeck = create<DeckState>((set, get) => ({
   setAuthError: (message) => set({ authError: message }),
 }));
 
+/** Unknown statistics sort below a real 0 so they never tie with a public zero. */
+function rankStat(value: number | null): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : Number.NEGATIVE_INFINITY;
+}
+
 export function visibleCreators(
   state: Pick<DeckState, "niches" | "minBracket" | "maxBracket" | "location" | "usState" | "sort" | "swipes"> & {
     me?: FitViewer | null;
@@ -505,8 +510,8 @@ export function visibleCreators(
   });
   const unseen = matched.filter((creator) => !seen.has(creator.id));
   unseen.sort((a, b) => {
-    if (state.sort === "views") return b.avgViews - a.avgViews;
-    if (state.sort === "subs") return b.subscribers - a.subscribers;
+    if (state.sort === "views") return rankStat(b.avgViews) - rankStat(a.avgViews);
+    if (state.sort === "subs") return rankStat(b.subscribers) - rankStat(a.subscribers);
     return compareByCollabFit(state.me, a, b);
   });
   return { unseen, matchCount: matched.length };
