@@ -2,7 +2,7 @@ import { Lock, Play } from "lucide-react";
 import { bracketOf, type Creator } from "@/data/creators";
 import { cn } from "@/lib/cn";
 import type { CollabFit } from "@/lib/collab-fit";
-import { fitLabel, formatCount, openToLine } from "@/lib/format";
+import { avgViewsFigure, creatorSubscriberFigure, fitLabel, openToLine } from "@/lib/format";
 import { StarRow } from "@/components/matchcut/stars";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
 import { PRICING } from "@/lib/pricing";
@@ -106,11 +106,11 @@ export function CardFace({ creator, locked, asHeading = true, passOpacity = 0, c
         <dl className="grid grid-cols-2 gap-3 border-y border-cream-deep py-3">
           <div>
             <dt className="text-xs tracking-wide text-muted-strong uppercase">Subscribers</dt>
-            <dd className="mt-0.5 text-lg font-medium">{formatCount(creator.subscribers)}</dd>
+            <dd className="mt-0.5 text-lg font-medium">{creatorSubscriberFigure(creator)}</dd>
           </div>
           <div>
             <dt className="text-xs tracking-wide text-muted-strong uppercase">Avg views</dt>
-            <dd className="mt-0.5 text-lg font-medium">{formatCount(creator.avgViews)}</dd>
+            <dd className="mt-0.5 text-lg font-medium">{avgViewsFigure({ avgViews: creator.avgViews })}</dd>
           </div>
           <div className="col-span-2 flex items-center justify-between gap-2">
             <dt className="text-xs tracking-wide text-muted-strong uppercase">Collab rating</dt>

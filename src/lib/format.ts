@@ -20,6 +20,41 @@ export function subscriberFigure(input: {
   return formatCount(input.subscribers);
 }
 
+/** Card / tray count: a real number (including 0), "Hidden", or "Unavailable". */
+export function creatorSubscriberFigure(creator: {
+  subscribers: number | null;
+  subscribersKnown?: boolean;
+  subscribersHidden?: boolean;
+}): string {
+  const known = creator.subscribersKnown ?? creator.subscribers != null;
+  return subscriberFigure({
+    subscribers: creator.subscribers ?? 0,
+    subscribersKnown: known,
+    subscribersHidden: creator.subscribersHidden === true,
+  });
+}
+
+/** Search row. A real count keeps the "subs" suffix; Hidden and Unavailable stand alone. */
+export function creatorSubscriberSearch(creator: {
+  subscribers: number | null;
+  subscribersKnown?: boolean;
+  subscribersHidden?: boolean;
+}): string {
+  const figure = creatorSubscriberFigure(creator);
+  const known = creator.subscribersKnown ?? creator.subscribers != null;
+  return known ? `${figure} subs` : figure;
+}
+
+/** A real average, including 0. Missing or explicitly unknown statistics read "Unavailable". */
+export function avgViewsFigure(input: {
+  avgViews: number | null | undefined;
+  avgViewsKnown?: boolean;
+}): string {
+  if (input.avgViewsKnown === false) return "Unavailable";
+  if (typeof input.avgViews !== "number" || !Number.isFinite(input.avgViews)) return "Unavailable";
+  return formatCount(input.avgViews);
+}
+
 export function formatCount(value: number): string {
   if (value >= 1_000_000) {
     const millions = value / 1_000_000;

@@ -134,6 +134,8 @@ describe("verifiedChannelFields", () => {
 
   it("stores a public count and leaves a missing statistics payload untouched", () => {
     expect(verifiedChannelFields({ ...base, statisticsAvailable: true }).subscriberCount).toBe(1100);
+    expect(verifiedChannelFields({ ...base, statisticsAvailable: true }).subscribersHidden).toBe(false);
+    expect(verifiedChannelFields({ ...base, subscribers: 0, subscribersKnown: true, statisticsAvailable: true }).subscriberCount).toBe(0);
     const missing = verifiedChannelFields({
       ...base,
       subscribers: 0,
@@ -143,7 +145,19 @@ describe("verifiedChannelFields", () => {
     });
     expect(missing).not.toHaveProperty("subscriberCount");
     expect(missing).not.toHaveProperty("avgViews");
-    expect(verifiedChannelFields({ ...base, subscribersHidden: true, statisticsAvailable: true }).subscriberCount).toBeNull();
+    expect(missing).not.toHaveProperty("subscribersHidden");
+    const hidden = verifiedChannelFields({ ...base, subscribersHidden: true, statisticsAvailable: true });
+    expect(hidden.subscriberCount).toBeNull();
+    expect(hidden.subscribersHidden).toBe(true);
+    const unparsed = verifiedChannelFields({
+      ...base,
+      subscribersKnown: false,
+      subscribersHidden: false,
+      statisticsAvailable: true,
+    });
+    expect(unparsed.subscriberCount).toBeNull();
+    expect(unparsed.subscribersHidden).toBe(false);
+    expect(unparsed.avgViews).toBe(1250);
   });
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NO_CHANNEL_TITLE, canRetryChannelFetch, ytErrorMessage } from "@/components/matchcut/onboarding-helpers";
-import { subscriberCountLabel, subscriberFigure } from "@/lib/format";
+import { avgViewsFigure, subscriberCountLabel, subscriberFigure } from "@/lib/format";
 
 describe("ytErrorMessage", () => {
   it("tells the creator they can retry a channel lookup without another Google prompt", () => {
@@ -39,5 +39,10 @@ describe("subscriber labels", () => {
     expect(subscriberCountLabel({ subscribers: 0, subscribersKnown: false })).toBe("Subscriber count unavailable");
     expect(subscriberFigure({ subscribers: 0, subscribersKnown: false })).toBe("Unavailable");
     expect(subscriberFigure({ subscribers: 0, subscribersHidden: true, subscribersKnown: false })).toBe("Hidden");
+    expect(subscriberFigure({ subscribers: 0 })).toBe("0");
+    expect(avgViewsFigure({ avgViews: 0 })).toBe("0");
+    expect(avgViewsFigure({ avgViews: 0, avgViewsKnown: true })).toBe("0");
+    expect(avgViewsFigure({ avgViews: 0, avgViewsKnown: false })).toBe("Unavailable");
+    expect(avgViewsFigure({ avgViews: null })).toBe("Unavailable");
   });
 });

@@ -1,5 +1,5 @@
 import { bracketOf } from "@/data/creators";
-import { formatCount } from "@/lib/format";
+import { creatorSubscriberFigure } from "@/lib/format";
 import { useDeck } from "@/lib/deck-store";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
 import { updateSwipeNote } from "@/lib/collab";
@@ -60,7 +60,7 @@ export function CollabTray({ idPrefix = "note", heading = true }: { idPrefix?: s
                       {creator.plus ? <PlusBadge /> : null}
                     </p>
                     <p className="text-sm text-muted">
-                      {tier.label} · {formatCount(creator.subscribers)}
+                      {tier.label} · {creatorSubscriberFigure(creator)}
                     </p>
                   </div>
                 </div>

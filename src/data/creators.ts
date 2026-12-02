@@ -105,8 +105,17 @@ export type Creator = {
   id: string;
   name: string;
   channel: string;
-  subscribers: number;
-  avgViews: number;
+  /**
+   * Public subscriber count, including a real 0. Null when the count is hidden
+   * or YouTube never returned statistics (see subscribersKnown / subscribersHidden).
+   */
+  subscribers: number | null;
+  /** False when the count is hidden or was never fetched. Absent means "subscribers is a real number". */
+  subscribersKnown?: boolean;
+  /** True when the channel hides its subscriber count. */
+  subscribersHidden?: boolean;
+  /** Typical views. Null when YouTube never returned statistics — not the same as a real 0. */
+  avgViews: number | null;
   niches: string[];
   location: Region | "remote";
   state: UsState | null;
@@ -131,15 +140,17 @@ export const FREE_DAILY = 4;
 export const PLUS_SUBSCRIBER_MIN = 5_000;
 export const FLAGSHIP_INDEX = BRACKETS.length - 1;
 
-export function bracketIndex(subscribers: number): number {
+/** Unknown counts sit in the lowest bracket so a filter never throws and they only match "Under 10K". */
+export function bracketIndex(subscribers: number | null): number {
+  if (subscribers == null || !Number.isFinite(subscribers)) return 0;
   const index = BRACKETS.findIndex((bracket) => subscribers >= bracket.min && subscribers < bracket.max);
   return index === -1 ? FLAGSHIP_INDEX : index;
 }
 
-export function isPlusChannel(subscribers: number): boolean {
-  return subscribers >= PLUS_SUBSCRIBER_MIN;
+export function isPlusChannel(subscribers: number | null): boolean {
+  return subscribers != null && subscribers >= PLUS_SUBSCRIBER_MIN;
 }
 
-export function bracketOf(subscribers: number) {
+export function bracketOf(subscribers: number | null) {
   return BRACKETS[bracketIndex(subscribers)];
 }

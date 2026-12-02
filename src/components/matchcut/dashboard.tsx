@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Camera, Check, X } from "lucide-react";
 import { NICHES, PROFILE_COUNTRIES, US_STATES, normalizeFilterNiche, type ProfileCountry, type UsState } from "@/data/creators";
-import { formatCount, subscriberFigure } from "@/lib/format";
+import { avgViewsFigure, subscriberFigure } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { saveProfile, type DeskProfile } from "@/components/matchcut/onboarding";
 import { OauthNotice } from "@/components/matchcut/oauth-notice";
@@ -428,7 +428,14 @@ export function CreatorDashboard({
               </div>
               <div>
                 <dt className="text-xs text-muted">Average views</dt>
-                <dd className="mt-1 font-display text-3xl leading-none">{formatCount(profile.avgViews)}</dd>
+                <dd className="mt-1 font-display text-3xl leading-none">
+                  {avgViewsFigure({
+                    avgViews: profile.avgViews,
+                    avgViewsKnown:
+                      profile.avgViewsKnown ??
+                      (profile.subscribersKnown === false && profile.subscribersHidden !== true ? false : true),
+                  })}
+                </dd>
               </div>
             </dl>
           </section>

@@ -11,8 +11,46 @@ const FALLBACK_THUMB =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="#1c1410"/><circle cx="8" cy="4.5" r="1.4" fill="#c4553a"/></svg>`,
   );
 
-function asNumber(value: unknown): number {
-  return typeof value === "number" && Number.isFinite(value) ? Math.max(0, value) : 0;
+function finiteCount(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : null;
+}
+
+/**
+ * A member payload's public audience. A real 0 stays 0. An explicit null count with
+ * no flags is the legacy hidden value. A missing count (statistics never sent) is unavailable.
+ */
+export function memberAudience(data: Record<string, unknown>): Pick<
+  Creator,
+  "subscribers" | "subscribersKnown" | "subscribersHidden" | "avgViews"
+> {
+  const serverCount = finiteCount(data.subscriberCount);
+  const legacyCount = finiteCount(data.subscribers);
+  const hiddenFlag = data.subscribersHidden === true;
+  let subscribersKnown: boolean;
+  let subscribers: number | null;
+  if (data.subscribersKnown === true) {
+    subscribersKnown = true;
+    subscribers = serverCount ?? legacyCount ?? 0;
+  } else if (data.subscribersKnown === false || hiddenFlag) {
+    subscribersKnown = false;
+    subscribers = null;
+  } else if (serverCount != null) {
+    subscribersKnown = true;
+    subscribers = serverCount;
+  } else if (data.subscriberCount === null) {
+    subscribersKnown = false;
+    subscribers = null;
+  } else if (legacyCount != null && !("subscriberCount" in data)) {
+    subscribersKnown = true;
+    subscribers = legacyCount;
+  } else {
+    subscribersKnown = false;
+    subscribers = null;
+  }
+  const subscribersHidden =
+    hiddenFlag || (subscribersKnown === false && data.subscribersKnown == null && data.subscriberCount === null);
+  const avgViews = data.avgViews === null ? null : finiteCount(data.avgViews);
+  return { subscribers, subscribersKnown, subscribersHidden, avgViews };
 }
 
 export function creatorFromMember(id: string, data: Record<string, unknown>): Creator | null {
@@ -36,11 +74,10 @@ export function creatorFromMember(id: string, data: Record<string, unknown>): Cr
     id,
     name: name || channel,
     channel,
-    // Prefer the server-verified count (YouTube Data API); the legacy field is display-only.
-    subscribers: typeof data.subscriberCount === "number" ? asNumber(data.subscriberCount) : asNumber(data.subscribers),
+    // Prefer the server-verified count. Missing is not 0: hidden, never fetched, and a real 0 stay distinct.
+    ...memberAudience(data),
     // Server-controlled Plus flag; plusUntil lets an expired badge disappear without a write.
     plus: data.plus === true && typeof data.plusUntil === "number" && data.plusUntil > Date.now(),
-    avgViews: asNumber(data.avgViews),
     niches,
     location,
     state,

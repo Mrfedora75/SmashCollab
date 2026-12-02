@@ -13,6 +13,7 @@ import {
 } from "@/components/matchcut/onboarding-storage";
 import type { Auth } from "firebase/auth";
 import { continueWithGoogle, saveFirebaseUser, signInToFirebase, describeAuthError, isNeedsVerify } from "@/lib/firebase-user";
+import { avgViewsWereMeasured } from "@/lib/profile-merge";
 import { firebaseAuth } from "@/lib/firebase";
 import { clearLoginHint, loadLoginHint, type LoginHint } from "@/lib/login-hint";
 import { useDeck } from "@/lib/deck-store";
@@ -313,6 +314,7 @@ export function CreateProfile({
                   subscribersKnown: verified.subscribersKnown,
                   subscribersHidden: verified.subscribersHidden,
                   avgViews: verified.avgViews,
+                  avgViewsKnown: avgViewsWereMeasured(verified),
                   niches: picked,
                   bio: sameChannel ? (existing?.bio ?? "") : "",
                   avatar: verified.avatar ?? (sameChannel ? (existing?.avatar ?? null) : null),
