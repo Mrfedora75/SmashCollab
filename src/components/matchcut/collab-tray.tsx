@@ -2,6 +2,7 @@ import { bracketOf } from "@/data/creators";
 import { creatorSubscriberFigure } from "@/lib/format";
 import { useDeck } from "@/lib/deck-store";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
+import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
 import { updateSwipeNote } from "@/lib/collab";
 import { useState } from "react";
 
@@ -64,6 +65,7 @@ export function CollabTray({ idPrefix = "note", heading = true }: { idPrefix?: s
                     </p>
                   </div>
                 </div>
+                <ViewOnYouTubeLink channelId={creator.channelId} channelName={creator.channel} tone="dark" className="mt-3" />
                 <label className="mt-3 block text-xs tracking-widest text-muted uppercase" htmlFor={`${idPrefix}-${creator.id}`}>
                   Collab note
                 </label>

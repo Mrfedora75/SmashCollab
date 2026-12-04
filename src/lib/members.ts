@@ -56,6 +56,7 @@ export function memberAudience(data: Record<string, unknown>): Pick<
 export function creatorFromMember(id: string, data: Record<string, unknown>): Creator | null {
   const channel = typeof data.channel === "string" ? data.channel.trim() : "";
   if (!channel) return null;
+  const channelId = typeof data.channelId === "string" ? data.channelId.trim() : "";
   const niches = Array.isArray(data.niches)
     ? data.niches.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
     : [];
@@ -74,6 +75,7 @@ export function creatorFromMember(id: string, data: Record<string, unknown>): Cr
     id,
     name: name || channel,
     channel,
+    ...(channelId ? { channelId } : {}),
     // Prefer the server-verified count. Missing is not 0: hidden, never fetched, and a real 0 stay distinct.
     ...memberAudience(data),
     // Server-controlled Plus flag; plusUntil lets an expired badge disappear without a write.

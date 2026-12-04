@@ -105,6 +105,8 @@ export type Creator = {
   id: string;
   name: string;
   channel: string;
+  /** YouTube channel id (usually UC…). Absent on sample cards and any profile without a verified id. */
+  channelId?: string;
   /**
    * Public subscriber count, including a real 0. Null when the count is hidden
    * or YouTube never returned statistics (see subscribersKnown / subscribersHidden).
