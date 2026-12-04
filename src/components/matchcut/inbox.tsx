@@ -7,6 +7,7 @@ import type { SavedReview } from "@/components/matchcut/review-modal";
 import { StarRow } from "@/components/matchcut/stars";
 import { cn } from "@/lib/cn";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
+import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
 
 export type OutboundCollab = {
   creatorId: string;
@@ -131,6 +132,7 @@ export function Inbox({
                           </div>
                         </div>
                         <p className="mt-3 text-sm leading-relaxed text-cream">{collab.message}</p>
+                        <ViewOnYouTubeLink channelId={creator.channelId} channelName={creator.channel} tone="dark" className="mt-3" />
                         <div className="mt-3 flex justify-end gap-2">
                           <button
                             type="button"
@@ -177,6 +179,7 @@ export function Inbox({
                           <p className="mt-2 text-sm leading-relaxed">{collab.summary}</p>
                           <p className="mt-2 text-sm text-cream">Open thread</p>
                         </button>
+                        <ViewOnYouTubeLink channelId={creator.channelId} channelName={creator.channel} tone="dark" className="mt-3" />
                         {review ? (
                           <p className="mt-3 flex items-center gap-2 text-sm text-cream">
                             <StarRow value={review.stars} />
@@ -223,6 +226,7 @@ export function Inbox({
                       <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-cream">
                         {collab.message || "Collab queued."}
                       </p>
+                      <ViewOnYouTubeLink channelId={creator.channelId} channelName={creator.channel} tone="dark" className="mt-3" />
                     </li>
                   );
                 })}
@@ -268,13 +272,21 @@ export function ChatThread({
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="drawer drawer-right drawer-chat border-l border-line bg-ink" aria-describedby={undefined}>
-          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-            <div className="min-w-0">
+          <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3">
+            <div className="min-w-0 flex-1">
               <Dialog.Title className="truncate font-display text-2xl">{collab?.title ?? "Thread"}</Dialog.Title>
               <p className="flex min-w-0 items-center gap-1 text-sm text-muted">
                 <span className="truncate">{creator ? creator.channel : "Collab thread"}</span>
                 {creator?.plus ? <PlusBadge /> : null}
               </p>
+              {creator ? (
+                <ViewOnYouTubeLink
+                  channelId={creator.channelId}
+                  channelName={creator.channel}
+                  tone="dark"
+                  className="mt-2 w-fit"
+                />
+              ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Dialog.Close

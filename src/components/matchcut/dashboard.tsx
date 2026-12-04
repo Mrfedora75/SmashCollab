@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { saveProfile, type DeskProfile } from "@/components/matchcut/onboarding";
 import { OauthNotice } from "@/components/matchcut/oauth-notice";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
+import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
 import { useDeck } from "@/lib/deck-store";
 import { describeAuthError, isNeedsVerify, startYouTubeVerify } from "@/lib/firebase-user";
 import { AVATAR_TARGET_CHARS, isStorableAvatar } from "@/lib/avatar";
@@ -253,6 +254,12 @@ export function CreatorDashboard({
               <span className="mt-1 block text-xs text-muted">From your verified YouTube channel. Display name is the name you can edit.</span>
             </label>
           </div>
+          <ViewOnYouTubeLink
+            channelId={profile.channelId}
+            channelName={channel.trim() || profile.channel}
+            tone="dark"
+            className="mt-3"
+          />
 
           <label className="mt-4 block text-sm" htmlFor="profile-bio">
             Short Bio

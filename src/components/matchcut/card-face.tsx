@@ -5,6 +5,7 @@ import type { CollabFit } from "@/lib/collab-fit";
 import { avgViewsFigure, creatorSubscriberFigure, fitLabel, openToLine } from "@/lib/format";
 import { StarRow } from "@/components/matchcut/stars";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
+import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
 import { PRICING } from "@/lib/pricing";
 
 type CardFaceProps = {
@@ -148,6 +149,7 @@ export function CardFace({ creator, locked, asHeading = true, passOpacity = 0, c
             </p>
           ) : null}
         </div>
+        <ViewOnYouTubeLink channelId={creator.channelId} channelName={creator.channel} />
       </div>
     </div>
   );

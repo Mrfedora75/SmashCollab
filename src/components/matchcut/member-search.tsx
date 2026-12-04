@@ -6,6 +6,7 @@ import { creatorSubscriberSearch } from "@/lib/format";
 import { useDeck } from "@/lib/deck-store";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
 import { CardFace } from "@/components/matchcut/card-face";
+import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
 
 export function MemberSearch({
   open,
@@ -70,42 +71,44 @@ export function MemberSearch({
               <li className="text-sm text-muted">No creators match that search.</li>
             ) : (
               results.map((creator) => (
-                <li
-                  key={creator.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Open ${creator.channel}`}
-                  onClick={() => setSelected(creator)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      setSelected(creator);
-                    }
-                  }}
-                  className="press cursor-pointer rounded-control border border-line bg-ink-soft p-3 text-left"
-                >
-                  <p className="flex items-center gap-1 font-medium">
-                    <span>{creator.channel}</span>
-                    {creator.plus ? <PlusBadge /> : null}
-                  </p>
-                  <p className="mt-1 text-sm text-muted">
-                    {creator.name} · {bracketOf(creator.subscribers).label} · {creatorSubscriberSearch(creator)}
-                  </p>
-                  {creator.niches.length > 0 || creator.state || creator.county ? (
-                    <p className="mt-1 text-sm text-muted">
-                      {[
-                        creator.county
-                          ? /county/i.test(creator.county)
-                            ? creator.county
-                            : `${creator.county} County`
-                          : null,
-                        creator.state,
-                        ...creator.niches,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                <li key={creator.id} className="rounded-control border border-line bg-ink-soft p-3 text-left">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open ${creator.channel}`}
+                    onClick={() => setSelected(creator)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelected(creator);
+                      }
+                    }}
+                    className="press cursor-pointer"
+                  >
+                    <p className="flex items-center gap-1 font-medium">
+                      <span>{creator.channel}</span>
+                      {creator.plus ? <PlusBadge /> : null}
                     </p>
-                  ) : null}
+                    <p className="mt-1 text-sm text-muted">
+                      {creator.name} · {bracketOf(creator.subscribers).label} · {creatorSubscriberSearch(creator)}
+                    </p>
+                    {creator.niches.length > 0 || creator.state || creator.county ? (
+                      <p className="mt-1 text-sm text-muted">
+                        {[
+                          creator.county
+                            ? /county/i.test(creator.county)
+                              ? creator.county
+                              : `${creator.county} County`
+                            : null,
+                          creator.state,
+                          ...creator.niches,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    ) : null}
+                  </div>
+                  <ViewOnYouTubeLink channelId={creator.channelId} channelName={creator.channel} tone="dark" className="mt-3" />
                 </li>
               ))
             )}
