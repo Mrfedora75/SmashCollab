@@ -4,6 +4,7 @@ import { LaunchPromoNotice } from "@/components/launch-promo-field";
 import { PublicHeader, StartButton } from "@/components/marketing/public-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PLUS_ANNUAL_OFF_PERCENT, PRICING, SUBSCRIBER_LIMIT_LABEL } from "@/lib/pricing";
+import { FounderBio } from "@/components/marketing/founder-bio";
 
 const STEPS = [
   {
@@ -103,6 +104,13 @@ export function Landing({ onStart }: { onStart: () => void }) {
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             We only ask YouTube for read-only access. We never post, upload, or change anything on your channel.
           </p>
+        </section>
+
+        {/* Founder */}
+        <section className="border-t border-line">
+          <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
+            <FounderBio />
+          </div>
         </section>
 
         {/* Pricing teaser */}

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { FounderBio } from "@/components/marketing/founder-bio";
 import { PublicPage } from "@/components/marketing/public-page";
 import { StartButton } from "@/components/marketing/public-header";
 import { CONTACT_EMAIL } from "@/components/site-footer";
@@ -85,6 +86,8 @@ function InfoPage() {
         answered. Smash Collab puts creators who <em>want</em> to collab in one place, lets you browse them by niche and size, and
         connects you when the interest is mutual.
       </p>
+
+      <FounderBio className="mt-12 rounded-card border border-line bg-ink-soft p-6 sm:p-8" />
 
       <h2 className="mt-12 font-display text-3xl">Frequently asked questions</h2>
       <div className="mt-6 flex flex-col gap-3">
