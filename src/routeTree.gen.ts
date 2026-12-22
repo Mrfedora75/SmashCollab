@@ -18,6 +18,7 @@ import { Route as TryRouteImport } from './routes/try'
 import { Route as ApiCollabRouteImport } from './routes/api/collab'
 import { Route as ApiMembersRouteImport } from './routes/api/members'
 import { Route as ApiReferralsRouteImport } from './routes/api/referrals'
+import { Route as AssetsSplatRouteImport } from './routes/assets.$'
 import { Route as OwnerStatsRouteImport } from './routes/owner/stats'
 import { Route as ApiAuthRestoreRouteImport } from './routes/api/auth/restore'
 import { Route as ApiFirebaseConfigRouteImport } from './routes/api/firebase/config'
@@ -80,6 +81,11 @@ const ApiMembersRoute = ApiMembersRouteImport.update({
 const ApiReferralsRoute = ApiReferralsRouteImport.update({
   id: '/api/referrals',
   path: '/api/referrals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssetsSplatRoute = AssetsSplatRouteImport.update({
+  id: '/assets/$',
+  path: '/assets/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerStatsRoute = OwnerStatsRouteImport.update({
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/api/collab': typeof ApiCollabRoute
   '/api/members': typeof ApiMembersRoute
   '/api/referrals': typeof ApiReferralsRoute
+  '/assets/$': typeof AssetsSplatRoute
   '/owner/stats': typeof OwnerStatsRoute
   '/api/auth/restore': typeof ApiAuthRestoreRoute
   '/api/firebase/config': typeof ApiFirebaseConfigRoute
@@ -212,6 +219,7 @@ export interface FileRoutesByTo {
   '/api/collab': typeof ApiCollabRoute
   '/api/members': typeof ApiMembersRoute
   '/api/referrals': typeof ApiReferralsRoute
+  '/assets/$': typeof AssetsSplatRoute
   '/owner/stats': typeof OwnerStatsRoute
   '/api/auth/restore': typeof ApiAuthRestoreRoute
   '/api/firebase/config': typeof ApiFirebaseConfigRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/api/collab': typeof ApiCollabRoute
   '/api/members': typeof ApiMembersRoute
   '/api/referrals': typeof ApiReferralsRoute
+  '/assets/$': typeof AssetsSplatRoute
   '/owner/stats': typeof OwnerStatsRoute
   '/api/auth/restore': typeof ApiAuthRestoreRoute
   '/api/firebase/config': typeof ApiFirebaseConfigRoute
@@ -273,6 +282,7 @@ export interface FileRouteTypes {
     | '/api/collab'
     | '/api/members'
     | '/api/referrals'
+    | '/assets/$'
     | '/owner/stats'
     | '/api/auth/restore'
     | '/api/firebase/config'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/api/collab'
     | '/api/members'
     | '/api/referrals'
+    | '/assets/$'
     | '/owner/stats'
     | '/api/auth/restore'
     | '/api/firebase/config'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/api/collab'
     | '/api/members'
     | '/api/referrals'
+    | '/assets/$'
     | '/owner/stats'
     | '/api/auth/restore'
     | '/api/firebase/config'
@@ -361,6 +373,7 @@ export interface RootRouteChildren {
   ApiCollabRoute: typeof ApiCollabRoute
   ApiMembersRoute: typeof ApiMembersRoute
   ApiReferralsRoute: typeof ApiReferralsRoute
+  AssetsSplatRoute: typeof AssetsSplatRoute
   OwnerStatsRoute: typeof OwnerStatsRoute
   ApiAuthRestoreRoute: typeof ApiAuthRestoreRoute
   ApiFirebaseConfigRoute: typeof ApiFirebaseConfigRoute
@@ -444,6 +457,13 @@ declare module '@tanstack/react-router' {
       path: '/api/referrals'
       fullPath: '/api/referrals'
       preLoaderRoute: typeof ApiReferralsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assets/$': {
+      id: '/assets/$'
+      path: '/assets/$'
+      fullPath: '/assets/$'
+      preLoaderRoute: typeof AssetsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/owner/stats': {
@@ -585,6 +605,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCollabRoute: ApiCollabRoute,
   ApiMembersRoute: ApiMembersRoute,
   ApiReferralsRoute: ApiReferralsRoute,
+  AssetsSplatRoute: AssetsSplatRoute,
   OwnerStatsRoute: OwnerStatsRoute,
   ApiAuthRestoreRoute: ApiAuthRestoreRoute,
   ApiFirebaseConfigRoute: ApiFirebaseConfigRoute,

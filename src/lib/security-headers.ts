@@ -1,5 +1,7 @@
 /**
  * Security headers for every response (applied by Nitro routeRules on Vercel, see vite.config.ts).
+ * HTML Cache-Control is pinned separately after the Vercel build (see vercel-asset-cache.ts)
+ * so hashed /assets files can stay immutable without caching documents.
  * The CSP allows what the app really loads: Google sign-in / Firebase Auth (popup + auth iframe on
  * *.firebaseapp.com), Firestore, YouTube/Google profile photos, Google Fonts, Stripe, and Vercel
  * Web Analytics.

@@ -24,7 +24,7 @@ export const SUBSCRIBER_LIMIT_LABEL = PLUS_SUBSCRIBER_MIN.toLocaleString("en-US"
 
 
 /**
- * Plain Free-plan disclosure for the landing page and /pricing. Every number comes from
+ * Plain Free-plan disclosure for /pricing. Every number comes from
  * the constants the server enforces (FREE_DAILY, PLUS_SUBSCRIBER_MIN, INVITE_REWARDS_PER_MONTH,
  * MIN_AGE, REFERRAL_PLUS_MS). Keep this in sync if a restriction is added.
  */

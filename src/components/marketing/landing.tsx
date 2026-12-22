@@ -4,7 +4,6 @@ import { LaunchPromoNotice } from "@/components/launch-promo-field";
 import { PublicHeader, StartButton } from "@/components/marketing/public-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PLUS_ANNUAL_OFF_PERCENT, PRICING, SUBSCRIBER_LIMIT_LABEL } from "@/lib/pricing";
-import { FreePlanDetails } from "@/components/marketing/free-plan-details";
 
 const STEPS = [
   {
@@ -45,23 +44,19 @@ export function Landing({ onStart }: { onStart: () => void }) {
               Smash Collab helps YouTubers meet other creators who actually want to collab. Browse channels by niche and size,
               send a collab request, and start chatting when they say yes.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <StartButton onStart={onStart}>
+            <div className="mt-8 flex flex-col items-stretch gap-4 sm:items-start">
+              <StartButton onStart={onStart} className="w-full whitespace-nowrap sm:w-auto">
                 Get started free
                 <ArrowRight className="size-4" aria-hidden="true" />
               </StartButton>
-              <a
-                href="#how-it-works"
-                className="press inline-flex h-12 items-center justify-center rounded-control border border-line px-6 text-base text-cream"
-              >
-                See how it works
-              </a>
-              <a
-                href="/try"
-                className="press inline-flex h-12 items-center justify-center rounded-control border border-line px-6 text-base text-cream"
-              >
-                Try it without signing in
-              </a>
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-cream/85">
+                <a href="#how-it-works" className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-cream">
+                  See how it works
+                </a>
+                <a href="/try" className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-cream">
+                  Try it without signing in
+                </a>
+              </p>
             </div>
             <p className="mt-4 text-sm text-muted">Free to join · Sign in with Google · 18+ only</p>
           </div>
@@ -112,31 +107,38 @@ export function Landing({ onStart }: { onStart: () => void }) {
 
         {/* Pricing teaser */}
         <section className="border-t border-line bg-ink-soft">
-          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-14 md:grid-cols-2 md:py-20">
-            <div className="rounded-card border border-line bg-ink p-6">
-              <p className="text-sm text-muted">Free</p>
-              <p className="mt-1 font-display text-4xl">$0</p>
-              <p className="mt-3 text-sm leading-relaxed text-cream/80">
-                {PRICING.freeDaily} free collabs every day with channels under {SUBSCRIBER_LIMIT_LABEL} subscribers. Matches and
-                messaging included.
-              </p>
+          <div className="mx-auto max-w-6xl px-4 py-14 md:py-20">
+            <h2 className="font-display text-4xl leading-tight">Pricing</h2>
+            <p className="mt-2 font-display text-2xl leading-tight text-cream/90">Free to start. Plus when you want more.</p>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-cream/80">
+              {PRICING.freeDaily} free collabs a day with channels under {SUBSCRIBER_LIMIT_LABEL} subscribers. Matches and messaging
+              stay free. See the pricing page for the full Free plan breakdown.
+            </p>
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              <div className="rounded-card border border-line bg-ink p-6">
+                <p className="text-sm text-muted">Free</p>
+                <p className="mt-1 font-display text-4xl">$0</p>
+                <p className="mt-3 text-sm leading-relaxed text-cream/80">
+                  {PRICING.freeDaily} free collabs every day with channels under {SUBSCRIBER_LIMIT_LABEL} subscribers. Matches and
+                  messaging included.
+                </p>
+              </div>
+              <div className="rounded-card border border-accent bg-ink p-6">
+                <p className="text-sm text-accent">Plus</p>
+                <p className="mt-1 font-display text-4xl">
+                  {PRICING.plusMonthly}
+                  <span className="text-base font-normal text-muted"> / month</span>
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-cream/80">
+                  Or {PRICING.plusAnnual} a year ({PLUS_ANNUAL_OFF_PERCENT}% off monthly). Unlimited collabs, including channels with{" "}
+                  {SUBSCRIBER_LIMIT_LABEL}+ subscribers. Not ready for Plus? Extra collabs are {PRICING.extraCollab} each.
+                </p>
+                <LaunchPromoNotice />
+              </div>
             </div>
-            <div className="rounded-card border border-accent bg-ink p-6">
-              <p className="text-sm text-accent">Plus</p>
-              <p className="mt-1 font-display text-4xl">
-                {PRICING.plusMonthly}
-                <span className="text-base font-normal text-muted"> / month</span>
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-cream/80">
-                Or {PRICING.plusAnnual} a year ({PLUS_ANNUAL_OFF_PERCENT}% off monthly). Unlimited collabs, including channels with{" "}
-                {SUBSCRIBER_LIMIT_LABEL}+ subscribers. Not ready for Plus? Extra collabs are {PRICING.extraCollab} each.
-              </p>
-              <LaunchPromoNotice />
-            </div>
-            <FreePlanDetails className="md:col-span-2" />
-            <p className="text-sm text-cream/80 md:col-span-2">
+            <p className="mt-6 text-sm text-cream/80">
               <Link to="/pricing" className="underline underline-offset-2">
-                See full pricing
+                See the full Free plan and pricing
               </Link>
               {" · "}
               <Link to="/info" className="underline underline-offset-2">

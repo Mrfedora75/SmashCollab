@@ -1,10 +1,11 @@
+import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { LaunchPromoField, useLaunchPromo } from "@/components/launch-promo-field";
 import { PublicPage } from "@/components/marketing/public-page";
 import { StartButton } from "@/components/marketing/public-header";
 import { PLUS_ANNUAL_OFF_PERCENT, PRICING, SUBSCRIBER_LIMIT_LABEL } from "@/lib/pricing";
 import { FreePlanDetails } from "@/components/marketing/free-plan-details";
+import { captureLaunchPromoFromUrl } from "@/lib/launch-promo";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -35,7 +36,10 @@ const PLUS = [
 ];
 
 function PricingPage() {
-  const { code, setCode, decision } = useLaunchPromo();
+  useEffect(() => {
+    captureLaunchPromoFromUrl();
+  }, []);
+
   return (
     <PublicPage>
       <p className="text-xs font-medium tracking-widest text-accent uppercase">Pricing</p>
@@ -70,13 +74,6 @@ function PricingPage() {
           <p className="mt-1 text-sm text-muted">
             or {PRICING.plusAnnual} / year ({PLUS_ANNUAL_OFF_PERCENT}% off monthly)
           </p>
-          <LaunchPromoField
-            id="pricing-promo"
-            code={code}
-            onChange={setCode}
-            decision={decision}
-            appliedNote="Saved for checkout. Sign in, then tap Upgrade."
-          />
           <ul className="mt-6 flex flex-col gap-3">
             {PLUS.map((item) => (
               <li key={item} className="flex gap-2 text-sm">
@@ -88,6 +85,7 @@ function PricingPage() {
           <p className="mt-8 text-sm text-cream/80">
             Sign in, then tap <strong>Upgrade</strong> at the top of the app. Payments are handled securely by Stripe.
           </p>
+          <p className="mt-3 text-sm text-muted">Promo codes are applied during in-app checkout.</p>
         </section>
       </div>
 

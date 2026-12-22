@@ -3,11 +3,11 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { CardFace } from "@/components/matchcut/card-face";
 import { START_HREF } from "@/components/marketing/public-header";
 import { isPlusChannel } from "@/data/creators";
-import { SAMPLE_CREATORS } from "@/data/sample-creators";
+import { SAMPLE_CREATORS, guestTierLabel } from "@/data/sample-creators";
 import { PRICING } from "@/lib/pricing";
 
 /**
- * Guest mode: browse SAMPLE channels and try the collab flow without signing in.
+ * Guest mode: browse made-up channels and try the collab flow without signing in.
  * Everything here is local component state. Nothing is saved, nothing is sent, and no
  * real member data is loaded. Saving a profile or sending a collab asks for Google sign-in.
  */
@@ -26,13 +26,15 @@ export function GuestDesk() {
   return (
     <div className="mx-auto w-full max-w-sm">
       <div className="mb-4 rounded-control border border-accent bg-accent/10 p-3 text-sm" role="note">
-        <p className="font-medium">Guest mode: SAMPLE channels</p>
+        <p className="font-medium">Guest demo</p>
         <p className="mt-1 text-cream/80">
-          These are made-up sample creators, not real people. Nothing you do here is saved or sent.
+          These creator cards are made up so you can try Pass and Collab. Nothing you do here is saved or sent.
         </p>
       </div>
-      <p className="mb-2 text-center text-xs font-medium tracking-widest text-accent uppercase">Sample data</p>
-      <CardFace creator={top} locked={isPlusChannel(top.subscribers)} />
+      <CardFace creator={top} locked={isPlusChannel(top.subscribers)} sizeLabel={guestTierLabel(top.subscribers)} />
+      <p className="mt-3 text-sm leading-relaxed text-cream/80">
+        Collab rating is the average star score creators leave after a finished collab. New means this card has no ratings yet.
+      </p>
       {composing ? (
         <div className="mt-4">
           <label htmlFor="guest-note" className="block text-sm font-medium">
@@ -76,7 +78,7 @@ export function GuestDesk() {
         Save my creator profile
       </button>
       <p className="mt-3 text-center text-xs text-muted">
-        On Free you get {PRICING.freeDaily} real collabs a day. Sample cards with a lock show what a Plus-only channel looks like.
+        On Free you get {PRICING.freeDaily} real collabs a day. Cards with a lock show what a Plus-only channel looks like.
       </p>
 
       <Dialog.Root open={signIn != null} onOpenChange={(open) => !open && setSignIn(null)}>
@@ -87,7 +89,8 @@ export function GuestDesk() {
               {signIn === "collab" ? "Sign in to send real collabs" : "Sign in to save your profile"}
             </Dialog.Title>
             <Dialog.Description className="mt-2 text-sm text-muted-strong">
-              That was a sample channel, so nothing was sent. Sign in with Google in one tap to meet real creators. No password to create.
+              That card was part of the guest demo, so nothing was sent. Sign in with Google in one tap to meet real creators. No
+              password to create.
             </Dialog.Description>
             <a
               href={START_HREF}
@@ -100,7 +103,7 @@ export function GuestDesk() {
               onClick={() => setSignIn(null)}
               className="press mt-2 h-11 w-full rounded-control border border-cream-deep text-sm font-medium"
             >
-              Keep browsing samples
+              Keep browsing
             </button>
           </Dialog.Content>
         </Dialog.Portal>
