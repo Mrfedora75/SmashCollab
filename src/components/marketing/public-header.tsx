@@ -6,7 +6,7 @@ import { Mark } from "@/components/matchcut/mark";
 export const START_HREF = "/?start=1";
 
 /**
- * Header for the public pages (landing, pricing, info). One Sign in button only.
+ * Header for the public pages (landing, pricing, info, privacy, terms). One Sign in button only.
  * On the landing page `onStart` opens the sign-in flow in place; elsewhere it links home.
  */
 export function PublicHeader({ onStart }: { onStart?: () => void }) {

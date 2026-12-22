@@ -1,7 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import { FREE_BLURRED, FREE_DATA_SHOWN, FREE_INCLUDES, FREE_RESTRICTIONS, PRICING } from "@/lib/pricing";
 
-/** Everything in Free and every Free restriction, stated plainly (landing + /pricing). */
+/** Everything in Free and every Free restriction, stated plainly on /pricing. */
 export function FreePlanDetails({ className = "" }: { className?: string }) {
   return (
     <section className={`rounded-card border border-line p-6 ${className}`} aria-labelledby="free-plan-details">

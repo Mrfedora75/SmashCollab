@@ -18,6 +18,8 @@ type CardFaceProps = {
   fit?: CollabFit;
   /** Extra classes for the card box (e.g. a height cap; the details then scroll inside the card). */
   className?: string;
+  /** Optional size label. Guest cards use the Free-tier cap instead of the in-app 10K bracket. */
+  sizeLabel?: string;
   /**
    * Extra classes for the details area under the thumbnail. That area is its own scroll box
    * (overflow-y-auto), and on phones a scroll box ignores the touch-action set on the parent,
@@ -32,7 +34,7 @@ function fitBadgeClass(score: number): string {
   return "border border-ink-text/15 bg-cream-deep text-ink-text";
 }
 
-export function CardFace({ creator, locked, asHeading = true, passOpacity = 0, collabOpacity = 0, fit, className, bodyClassName }: CardFaceProps) {
+export function CardFace({ creator, locked, asHeading = true, passOpacity = 0, collabOpacity = 0, fit, className, bodyClassName, sizeLabel }: CardFaceProps) {
   const tier = bracketOf(creator.subscribers);
   const shared = new Set(fit?.shared ?? []);
 
@@ -68,7 +70,7 @@ export function CardFace({ creator, locked, asHeading = true, passOpacity = 0, c
       </div>
       <div className={cn("min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-4", bodyClassName)}>
         <div>
-          <p className="text-xs font-medium tracking-widest text-muted-strong uppercase">{tier.label}</p>
+          <p className="text-xs font-medium tracking-widest text-muted-strong uppercase">{sizeLabel ?? tier.label}</p>
           {asHeading ? (
             <h2 className="mt-1 font-display text-3xl leading-tight text-ink-text">
               {creator.channel}

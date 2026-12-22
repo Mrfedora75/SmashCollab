@@ -21,7 +21,16 @@ export default defineConfig(({ command, isPreview }) => ({
   plugins: [
     tailwindcss(),
     tanstackStart(),
-    ...(command === "build" || isPreview ? [nitro({ preset: "vercel", routeRules: { "/**": { headers: SECURITY_HEADERS } } })] : []),
+    ...(command === "build" || isPreview
+      ? [
+          nitro({
+            preset: "vercel",
+            routeRules: {
+              "/**": { headers: SECURITY_HEADERS },
+            },
+          }),
+        ]
+      : []),
     viteReact(),
   ],
 }));

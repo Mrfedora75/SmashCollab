@@ -5,8 +5,8 @@ import { GuestDesk } from "@/components/marketing/guest-desk";
 export const Route = createFileRoute("/try")({
   head: () => ({
     meta: [
-      { title: "Try Smash Collab (guest mode, sample channels)" },
-      { name: "description", content: "Browse sample creator channels and try the collab flow without signing in." },
+      { title: "Try Smash Collab as a guest" },
+      { name: "description", content: "Browse demo creator cards and try the collab flow without signing in." },
       { name: "robots", content: "noindex" },
     ],
   }),
