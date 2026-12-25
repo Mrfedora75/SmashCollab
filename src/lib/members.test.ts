@@ -65,4 +65,11 @@ describe("creator cards from members", () => {
     expect(missing && creatorSubscriberSearch(missing)).toBe("Unavailable");
     expect(missing && avgViewsFigure({ avgViews: missing.avgViews })).toBe("Unavailable");
   });
+
+  it("shows the Founding Creator flag from the members payload", () => {
+    const founding = creatorFromMember("f", { channel: "@founding", foundingCreator: true });
+    const later = creatorFromMember("l", { channel: "@later", foundingCreator: false });
+    expect(founding?.foundingCreator).toBe(true);
+    expect(later?.foundingCreator).toBe(false);
+  });
 });

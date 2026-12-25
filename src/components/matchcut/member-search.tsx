@@ -5,6 +5,7 @@ import { bracketOf, isPlusChannel, type Creator } from "@/data/creators";
 import { creatorSubscriberSearch } from "@/lib/format";
 import { useDeck } from "@/lib/deck-store";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
+import { FoundingBadge } from "@/components/matchcut/founding-badge";
 import { CardFace } from "@/components/matchcut/card-face";
 import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
 
@@ -85,9 +86,10 @@ export function MemberSearch({
                     }}
                     className="press cursor-pointer"
                   >
-                    <p className="flex items-center gap-1 font-medium">
+                    <p className="flex flex-wrap items-center gap-1 font-medium">
                       <span>{creator.channel}</span>
                       {creator.plus ? <PlusBadge /> : null}
+                      {creator.foundingCreator ? <FoundingBadge /> : null}
                     </p>
                     <p className="mt-1 text-sm text-muted">
                       {creator.name} · {bracketOf(creator.subscribers).label} · {creatorSubscriberSearch(creator)}

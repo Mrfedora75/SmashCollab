@@ -52,6 +52,8 @@ import { ReviewModal, type SavedReview } from "@/components/matchcut/review-moda
 import { PreferencesModal } from "@/components/matchcut/preferences";
 import { CreatorDashboard } from "@/components/matchcut/dashboard";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
+import { FoundingBadge } from "@/components/matchcut/founding-badge";
+import { isFoundingCreator } from "@/lib/founding-creator";
 import { Landing } from "@/components/marketing/landing";
 import { isNoChannelSearch, showLanding, wantsAppFromSearch } from "@/lib/landing";
 
@@ -490,6 +492,25 @@ export function MatchcutApp() {
   }, [profile]);
 
   useEffect(() => {
+    if (!signedIn || !profile || profile.createdAt !== undefined) return;
+    let cancelled = false;
+    void loadFirebaseProfile()
+      .then((saved) => {
+        if (cancelled || !saved) return;
+        setProfile((current) => {
+          if (!current || current.createdAt !== undefined) return current;
+          const next = { ...current, createdAt: saved.createdAt ?? null };
+          saveProfile(next);
+          return next;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [signedIn, profile]);
+
+  useEffect(() => {
     if (!toast) return;
     // Longer messages (e.g. a failed save) stay up long enough to read.
     const timer = window.setTimeout(() => setToast(null), toast.length > 60 ? 7000 : 2400);
@@ -661,6 +682,7 @@ export function MatchcutApp() {
                     {deskProfile.channel}
                   </span>
                   {premium ? <PlusBadge size={20} /> : null}
+                  {isFoundingCreator(profile.createdAt) ? <FoundingBadge /> : null}
                 </p>
                 <p className="mt-0.5 truncate text-sm text-cream/75">
                   {subscriberCountLabel(deskProfile)}
@@ -870,6 +892,7 @@ export function MatchcutApp() {
               openPremium(null);
             }}
             lookup={lookup}
+            me={profile ? { channel: profile.channel, niches: profile.niches, avatar: profile.avatar } : undefined}
             onAccept={(collab) => {
               // Accepting = sending a collab back, which creates the match.
               useDeck.getState().commit(collab.creatorId, "pitch");
@@ -895,6 +918,7 @@ export function MatchcutApp() {
         void sendMessage(chatId, text).catch((error) => setChatError(describeAuthError(error)));
       }}
       onBlock={blockOpenThread}
+      me={profile ? { channel: profile.channel, niches: profile.niches, avatar: profile.avatar } : undefined}
     />
     <ReviewModal
       collabId={reviewFor}

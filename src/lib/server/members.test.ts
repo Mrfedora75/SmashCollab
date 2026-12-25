@@ -56,6 +56,7 @@ describe("GET /api/members", () => {
         subscribersKnown: false,
         subscribersHidden: false,
         avgViews: null,
+        foundingCreator: true,
       },
     ]);
   });
@@ -100,6 +101,7 @@ describe("GET /api/members", () => {
         subscribersKnown: true,
         subscribersHidden: false,
         avgViews: 12,
+        foundingCreator: true,
       },
     ]);
     expect(JSON.stringify(body)).not.toContain("spoofed");
@@ -192,6 +194,7 @@ describe("GET /api/members", () => {
         subscribersKnown: true,
         subscribersHidden: false,
         avgViews: 0,
+        foundingCreator: true,
       },
       {
         id: "hidden",
@@ -201,6 +204,7 @@ describe("GET /api/members", () => {
         subscribersKnown: false,
         subscribersHidden: true,
         avgViews: 80,
+        foundingCreator: true,
       },
       {
         id: "none",
@@ -210,10 +214,40 @@ describe("GET /api/members", () => {
         subscribersKnown: false,
         subscribersHidden: false,
         avgViews: null,
+        foundingCreator: true,
       },
     ]);
     expect(JSON.stringify(body)).not.toContain("spoof");
     expect(JSON.stringify(body)).not.toContain("999");
+  });
+
+  it("marks a 2026 join as Founding Creator and a 2027 join as not", async () => {
+    const docs = [
+      { id: "early", data: { channel: "@early", ageConfirmed: true, verifiedChannelId: "UCearly", createdAt: Date.parse("2026-10-01T00:00:00.000Z") } },
+      { id: "later", data: { channel: "@later", ageConfirmed: true, verifiedChannelId: "UClater", createdAt: Date.parse("2027-02-01T00:00:00.000Z") } },
+    ];
+    const query = vi.fn(async () => ({ docs, nextId: null }));
+    const readChannel = vi.fn(async (channelId: string) => ({
+      channelId,
+      channel: channelId === "UCearly" ? "@early" : "@later",
+      email: null,
+      subscriberCount: 10,
+      subscribersKnown: true,
+      subscribersHidden: false,
+      avgViews: 4,
+      uid: channelId === "UCearly" ? "early" : "later",
+    }));
+    const res = await handleMembersRequest(
+      new Request("http://x/api/members", { headers: { Authorization: `Bearer ${await token("me")}` } }),
+      query,
+      readChannel,
+    );
+    const body = (await res.json()) as { members: { id: string; foundingCreator?: boolean; createdAt?: unknown }[] };
+    expect(body.members.map((member) => [member.id, member.foundingCreator])).toEqual([
+      ["early", true],
+      ["later", false],
+    ]);
+    expect(body.members.every((member) => member.createdAt === undefined)).toBe(true);
   });
 });
 

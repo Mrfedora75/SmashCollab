@@ -28,6 +28,11 @@ export type DeskProfile = {
   paused?: boolean;
   /** Settings > "Enable Push Notifications", saved on the account. Missing = not chosen yet (use this device's choice). */
   notificationsEnabled?: boolean;
+  /**
+   * Profile first-saved time in milliseconds. `null` means the saved document has
+   * no timestamp (legacy founding profile). Missing means not loaded yet.
+   */
+  createdAt?: number | null;
 };
 
 export type VerifiedChannel = {
@@ -108,6 +113,11 @@ export function loadProfile(): DeskProfile | null {
       ageConfirmed: parsed.ageConfirmed === true,
       ...(typeof parsed.paused === "boolean" ? { paused: parsed.paused } : {}),
       ...(typeof parsed.notificationsEnabled === "boolean" ? { notificationsEnabled: parsed.notificationsEnabled } : {}),
+      ...(parsed.createdAt === null
+        ? { createdAt: null }
+        : typeof parsed.createdAt === "number" && Number.isFinite(parsed.createdAt)
+          ? { createdAt: parsed.createdAt }
+          : {}),
     };
   } catch {
     return null;

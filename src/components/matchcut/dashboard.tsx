@@ -12,6 +12,10 @@ import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
 import { useDeck } from "@/lib/deck-store";
 import { describeAuthError, isNeedsVerify, startYouTubeVerify } from "@/lib/firebase-user";
 import { AVATAR_TARGET_CHARS, isStorableAvatar } from "@/lib/avatar";
+import { isFoundingCreator } from "@/lib/founding-creator";
+import { FoundingBadge } from "@/components/matchcut/founding-badge";
+import { ShareCardPanel } from "@/components/matchcut/share-card-panel";
+import type { ShareAudience } from "@/lib/share-cards";
 
 const BIO_LIMIT = 150;
 
@@ -141,6 +145,16 @@ export function CreatorDashboard({
   }
 
   const canSave = displayName.trim().length > 0 && channel.trim().length > 0 && niches.length > 0;
+  const founding = isFoundingCreator(profile.createdAt);
+  const audience: ShareAudience = {
+    subscribers: profile.subscribers,
+    subscribersKnown: profile.subscribersKnown,
+    subscribersHidden: profile.subscribersHidden,
+    avgViews: profile.avgViews,
+    avgViewsKnown:
+      profile.avgViewsKnown ??
+      (profile.subscribersKnown === false && profile.subscribersHidden !== true ? false : true),
+  };
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -190,11 +204,13 @@ export function CreatorDashboard({
               </label>
             </div>
           </div>
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-center font-medium">
+          <p className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-center font-medium">
             <span>{profile.channel}</span>
             {plus ? <PlusBadge size={18} /> : null}
+            {founding ? <FoundingBadge size="md" /> : null}
           </p>
           {plus ? <p className="mt-1 text-center text-xs text-muted">Smash Collab Plus member</p> : null}
+          {founding ? <p className="mt-1 text-center text-xs text-muted">Founding Creator — joined in Smash Collab’s first year</p> : null}
           {profile.paused ? (
             <p className="mt-2 flex justify-center">
               <span className="rounded-full border border-accent px-3 py-1 text-xs font-medium tracking-wide text-accent uppercase">Paused</span>
@@ -425,6 +441,40 @@ export function CreatorDashboard({
               </ul>
             ) : null}
           </div>
+
+          <section className="mt-6">
+            <h2 className="text-sm font-medium">Share cards</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              Download a 1200×630 graphic for X, Facebook, or YouTube Community. Every card points people to smashcollab.com.
+            </p>
+            <div className="mt-3">
+              <p className="mb-2 text-xs font-medium tracking-widest text-muted uppercase">Open for Collabs</p>
+              <ShareCardPanel
+                spec={{
+                  kind: "open",
+                  channel: profile.channel,
+                  displayName: profile.displayName,
+                  niches: profile.niches,
+                  avatar: profile.avatar,
+                  audience,
+                }}
+              />
+            </div>
+            {founding ? (
+              <div className="mt-4">
+                <p className="mb-2 text-xs font-medium tracking-widest text-muted uppercase">Founding Creator</p>
+                <ShareCardPanel
+                  spec={{
+                    kind: "founding",
+                    channel: profile.channel,
+                    displayName: profile.displayName,
+                    niches: profile.niches,
+                    avatar: profile.avatar,
+                  }}
+                />
+              </div>
+            ) : null}
+          </section>
 
           <section className="mt-6 rounded-card border border-line bg-ink-soft p-4">
             <h2 className="text-sm font-medium">Verified YouTube Stats</h2>

@@ -4,6 +4,7 @@ import { firebaseAuth } from "@/lib/firebase";
 import { MEMBERS_MAX_PER_SESSION, MEMBERS_PAGE_SIZE } from "@/lib/profile-policy";
 import { isDisplayableAvatar } from "@/lib/avatar";
 import { collapseOpenTo } from "@/lib/format";
+import { foundingCreatorFromCreatedAt } from "@/lib/founding-creator";
 
 const FALLBACK_THUMB =
   "data:image/svg+xml;utf8," +
@@ -80,6 +81,8 @@ export function creatorFromMember(id: string, data: Record<string, unknown>): Cr
     ...memberAudience(data),
     // Server-controlled Plus flag; plusUntil lets an expired badge disappear without a write.
     plus: data.plus === true && typeof data.plusUntil === "number" && data.plusUntil > Date.now(),
+    foundingCreator:
+      data.foundingCreator === true || (data.foundingCreator !== false && "createdAt" in data && foundingCreatorFromCreatedAt(data.createdAt)),
     niches,
     location,
     state,
