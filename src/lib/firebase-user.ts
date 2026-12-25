@@ -15,6 +15,7 @@ import { firebaseAuth, firebaseDb } from "@/lib/firebase";
 import { syncProfileOnServer } from "@/lib/collab";
 import { fillFromSaved, profileFromDoc } from "@/lib/profile-merge";
 import { isStorableAvatar } from "@/lib/avatar";
+import { createdAtMs } from "@/lib/founding-creator";
 import { AGE_REQUIRED_MESSAGE } from "@/lib/profile-policy";
 import { clearServerSession } from "@/lib/youtube/client-logout";
 
@@ -232,11 +233,12 @@ export async function saveFirebaseUser(
     }
   }
   await syncProfileOnServer();
+  const createdAt = existing.exists() ? createdAtMs(savedData?.createdAt) : Date.now();
   if (photoError) {
     options.onPhotoNotSaved?.(photoError);
-    return { ...merged, niches, avatar: savedAvatar, ageConfirmed };
+    return { ...merged, niches, avatar: savedAvatar, ageConfirmed, createdAt };
   }
-  return { ...merged, niches, ageConfirmed };
+  return { ...merged, niches, ageConfirmed, createdAt };
 }
 
 /**

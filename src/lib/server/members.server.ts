@@ -11,6 +11,7 @@ import { MEMBERS_PAGE_SIZE, isDiscoverableProfile, isPublicProfile, publicProfil
 import { requestFirebaseUser } from "@/lib/server/firebase-auth.server";
 import { isStorageConfigured, queryPage, type Plain } from "@/lib/server/firestore.server";
 import { readChannelRecord, type ChannelRecord } from "@/lib/server/public-profile.server";
+import { foundingCreatorFromCreatedAt } from "@/lib/founding-creator";
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -36,12 +37,15 @@ export function verifiedPublicView(doc: Record<string, Plain>, record: ChannelRe
     view.subscribersKnown = false;
     view.subscribersHidden = false;
     view.avgViews = null;
+    view.foundingCreator = foundingCreatorFromCreatedAt(doc.createdAt);
     return view;
   }
   view.subscriberCount = record.subscribersKnown ? record.subscriberCount : null;
   view.subscribersKnown = record.subscribersKnown;
   view.subscribersHidden = record.subscribersHidden;
   view.avgViews = record.avgViews;
+  // Join time stays on the server; other creators only see the founding badge flag.
+  view.foundingCreator = foundingCreatorFromCreatedAt(doc.createdAt);
   return view;
 }
 

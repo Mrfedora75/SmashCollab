@@ -130,6 +130,8 @@ export type Creator = {
   rating: number;
   /** Smash Collab Plus member (from the server-written profile field). */
   plus?: boolean;
+  /** Early-adopter Founding Creator (from profile createdAt; see founding-creator.ts). */
+  foundingCreator?: boolean;
 };
 
 export const BRACKETS = [

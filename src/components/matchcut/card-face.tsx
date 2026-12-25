@@ -5,6 +5,7 @@ import type { CollabFit } from "@/lib/collab-fit";
 import { avgViewsFigure, creatorSubscriberFigure, fitLabel, openToLine } from "@/lib/format";
 import { StarRow } from "@/components/matchcut/stars";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
+import { FoundingBadge } from "@/components/matchcut/founding-badge";
 import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
 import { PRICING } from "@/lib/pricing";
 
@@ -75,11 +76,13 @@ export function CardFace({ creator, locked, asHeading = true, passOpacity = 0, c
             <h2 className="mt-1 font-display text-3xl leading-tight text-ink-text">
               {creator.channel}
               {creator.plus ? <PlusBadge size={22} className="ml-1.5" /> : null}
+              {creator.foundingCreator ? <FoundingBadge className="ml-1.5 align-middle" /> : null}
             </h2>
           ) : (
             <p className="mt-1 font-display text-3xl leading-tight text-ink-text">
               {creator.channel}
               {creator.plus ? <PlusBadge size={22} className="ml-1.5" /> : null}
+              {creator.foundingCreator ? <FoundingBadge className="ml-1.5 align-middle" /> : null}
             </p>
           )}
           <p className="mt-1 text-sm text-muted-strong">{creator.name}</p>

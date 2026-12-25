@@ -7,7 +7,10 @@ import type { SavedReview } from "@/components/matchcut/review-modal";
 import { StarRow } from "@/components/matchcut/stars";
 import { cn } from "@/lib/cn";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
+import { FoundingBadge } from "@/components/matchcut/founding-badge";
 import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
+import { ShareCardDialog } from "@/components/matchcut/share-card-dialog";
+import type { CollabLockedCard } from "@/lib/share-cards";
 
 export type OutboundCollab = {
   creatorId: string;
@@ -29,8 +32,11 @@ export function Inbox({
   onUpgrade,
   lookup,
   heading = true,
+  me,
 }: {
   lookup: (creatorId: string) => Creator | undefined;
+  /** Signed-in creator, used on the Collab Locked In teaser. */
+  me?: { channel: string; niches: string[]; avatar: string | null };
   pending: InboundCollab[];
   accepted: AcceptedCollab[];
   outbound: OutboundCollab[];
@@ -47,6 +53,19 @@ export function Inbox({
   heading?: boolean;
 }) {
   const [tab, setTab] = useState<"inbound" | "outbound">("inbound");
+  const [teaser, setTeaser] = useState<CollabLockedCard | null>(null);
+
+  function lockedSpec(creator: Creator): CollabLockedCard {
+    return {
+      kind: "locked",
+      creatorA: me?.channel || "You",
+      creatorB: creator.channel,
+      nichesA: me?.niches,
+      nichesB: creator.niches,
+      avatarA: me?.avatar ?? null,
+      avatarB: creator.thumb,
+    };
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -174,12 +193,20 @@ export function Inbox({
                           <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-muted">
                             <span>{creator.channel}</span>
                             {creator.plus ? <PlusBadge /> : null}
+                            {creator.foundingCreator ? <FoundingBadge /> : null}
                             <span>· {collab.when}</span>
                           </p>
                           <p className="mt-2 text-sm leading-relaxed">{collab.summary}</p>
                           <p className="mt-2 text-sm text-cream">Open thread</p>
                         </button>
                         <ViewOnYouTubeLink channelId={creator.channelId} channelName={creator.channel} tone="dark" className="mt-3" />
+                        <button
+                          type="button"
+                          onClick={() => setTeaser(lockedSpec(creator))}
+                          className="press mt-3 h-11 rounded-control border border-line px-3 text-sm"
+                        >
+                          Share Collab Locked In card
+                        </button>
                         {review ? (
                           <p className="mt-3 flex items-center gap-2 text-sm text-cream">
                             <StarRow value={review.stars} />
@@ -227,6 +254,15 @@ export function Inbox({
                         {collab.message || "Collab queued."}
                       </p>
                       <ViewOnYouTubeLink channelId={creator.channelId} channelName={creator.channel} tone="dark" className="mt-3" />
+                      {acceptedCollab ? (
+                        <button
+                          type="button"
+                          onClick={() => setTeaser(lockedSpec(creator))}
+                          className="press mt-3 h-11 rounded-control border border-line px-3 text-sm"
+                        >
+                          Share Collab Locked In card
+                        </button>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -235,6 +271,7 @@ export function Inbox({
           </section>
         )}
       </div>
+      <ShareCardDialog spec={teaser} open={teaser != null} onOpenChange={(open) => !open && setTeaser(null)} />
     </div>
   );
 }
@@ -247,6 +284,7 @@ export function ChatThread({
   onClose,
   onSend,
   onBlock,
+  me,
 }: {
   collab: AcceptedCollab | null;
   creator: Creator | undefined;
@@ -255,15 +293,18 @@ export function ChatThread({
   onClose: () => void;
   onSend: (text: string) => void;
   onBlock: () => void;
+  me?: { channel: string; niches: string[]; avatar: string | null };
 }) {
   const [draft, setDraft] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [teaser, setTeaser] = useState<CollabLockedCard | null>(null);
 
   useEffect(() => {
     setDraft("");
     setMenuOpen(false);
     setConfirm(false);
+    setTeaser(null);
   }, [collab?.id]);
 
   return (
@@ -278,7 +319,27 @@ export function ChatThread({
               <p className="flex min-w-0 items-center gap-1 text-sm text-muted">
                 <span className="truncate">{creator ? creator.channel : "Collab thread"}</span>
                 {creator?.plus ? <PlusBadge /> : null}
+                {creator?.foundingCreator ? <FoundingBadge /> : null}
               </p>
+              {creator ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTeaser({
+                      kind: "locked",
+                      creatorA: me?.channel || "You",
+                      creatorB: creator.channel,
+                      nichesA: me?.niches,
+                      nichesB: creator.niches,
+                      avatarA: me?.avatar ?? null,
+                      avatarB: creator.thumb,
+                    })
+                  }
+                  className="press mt-2 h-9 rounded-control border border-line px-3 text-xs"
+                >
+                  Share Collab Locked In card
+                </button>
+              ) : null}
               {creator ? (
                 <ViewOnYouTubeLink
                   channelId={creator.channelId}
@@ -381,6 +442,7 @@ export function ChatThread({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+    <ShareCardDialog spec={teaser} open={teaser != null} onOpenChange={(open) => !open && setTeaser(null)} />
     <Dialog.Root open={confirm && collab != null} onOpenChange={(open) => !open && setConfirm(false)}>
       <Dialog.Portal>
         <Dialog.Overlay className="confirm-scrim" />

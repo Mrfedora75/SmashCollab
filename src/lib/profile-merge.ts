@@ -5,6 +5,7 @@
 import { PROFILE_COUNTRIES, US_STATES, type ProfileCountry, type UsState } from "@/data/creators";
 import type { DeskProfile } from "@/components/matchcut/onboarding-storage";
 import { isUploadedAvatar } from "@/lib/avatar";
+import { createdAtMs } from "@/lib/founding-creator";
 
 function str(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -50,6 +51,7 @@ export function profileFromDoc(data: Record<string, unknown> | null | undefined)
     paused: data.paused === true,
     // Older profiles have no saved choice: leave it unset so this device's choice is used.
     ...(typeof data.notificationsEnabled === "boolean" ? { notificationsEnabled: data.notificationsEnabled } : {}),
+    createdAt: "createdAt" in data ? createdAtMs(data.createdAt) : null,
   };
 }
 
@@ -68,6 +70,8 @@ export function fillFromSaved(local: DeskProfile, saved: Record<string, unknown>
   if (next.notificationsEnabled === undefined && typeof saved.notificationsEnabled === "boolean") {
     next.notificationsEnabled = saved.notificationsEnabled;
   }
+  if (next.createdAt === undefined && "createdAt" in saved) next.createdAt = createdAtMs(saved.createdAt);
+  else if (next.createdAt === undefined && saved) next.createdAt = null;
   if (!next.bio?.trim() && str(saved.bio).trim()) next.bio = str(saved.bio).slice(0, 150);
   if (!next.displayName?.trim() && str(saved.displayName).trim()) next.displayName = str(saved.displayName);
   if (!next.avatar && str(saved.avatar)) next.avatar = str(saved.avatar);
@@ -166,5 +170,6 @@ export function reverifiedProfile(
     ageConfirmed: existing.ageConfirmed === true,
     paused: existing.paused === true,
     ...(typeof existing.notificationsEnabled === "boolean" ? { notificationsEnabled: existing.notificationsEnabled } : {}),
+    ...(existing.createdAt !== undefined ? { createdAt: existing.createdAt } : {}),
   };
 }

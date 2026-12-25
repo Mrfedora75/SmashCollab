@@ -75,6 +75,11 @@ describe("profileFromDoc", () => {
     expect(profileFromDoc({ channel: "@w", niches: [] })).toBeNull();
     expect(profileFromDoc(null)).toBeNull();
   });
+
+  it("keeps the profile createdAt so the Founding Creator rule can run", () => {
+    expect(profileFromDoc({ channel: "@w", niches: ["A"], createdAt: 1_725_000_000_000 })?.createdAt).toBe(1_725_000_000_000);
+    expect(profileFromDoc({ channel: "@w", niches: ["A"] })?.createdAt).toBeNull();
+  });
 });
 
 describe("reverifiedDisplayName (re-verify never overwrites an edited name)", () => {
