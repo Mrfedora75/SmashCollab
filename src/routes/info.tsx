@@ -62,7 +62,8 @@ const FAQ: Array<{ q: string; a: ReactNode }> = [
     q: "How do I delete my account?",
     a: (
       <>
-        Email{" "}
+        Sign in, open Settings or My Profile, and choose Delete account. Type DELETE to confirm. If you have Plus, cancel the
+        subscription in Stripe so you are not charged again. If you cannot delete it in the app, email{" "}
         <a className="underline underline-offset-2" href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>{" "}

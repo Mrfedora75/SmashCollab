@@ -76,6 +76,8 @@ service cloud.firestore {
     // returns only verified + age-confirmed profiles and only their public fields.
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
+      // Owners may delete their own profile (in-app Delete account). Matches, messages,
+      // inbound swipes, and server-only billing records are wiped by POST /api/account/delete.
       allow delete: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn()
         && request.auth.uid == uid

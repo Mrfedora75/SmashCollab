@@ -15,7 +15,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="October 27, 2026">
+    <LegalPage title="Privacy Policy" updated="December 25, 2026">
       <p>
         Smash Collab (“we”, “us”) helps YouTube creators find collaboration partners. This policy explains what we collect, why,
         and how you can have it deleted. Questions: <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
@@ -98,16 +98,18 @@ function PrivacyPage() {
 
       <H2>Keeping and deleting your data</H2>
       <p>
-        We keep your data while your account is active. You can ask us to delete your account and all associated data at any
-        time by emailing <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the Google address
-        you signed in with. We delete your profile, swipes, matches, and messages within 30 days of a verified request (Stripe
-        keeps payment records it is legally required to keep). You can also revoke Smash Collab’s access to your Google account
+        We keep your data while your account is active. You can delete your account yourself in the app: open Settings or My
+        Profile, choose Delete account, and type DELETE to confirm. That removes your profile, YouTube channel data stored on
+        Smash Collab, swipes, matches, and messages, and signs you out. If you cannot use the in-app delete, email{" "}
+        <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the Google address you signed in with
+        and we will delete your account and associated data (Stripe keeps payment records it is legally required to keep). If you
+        have Plus, cancel the subscription in Stripe so billing stops. You can also revoke Smash Collab’s access to your Google account
         at any time at{" "}
         <a className="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer">
           myaccount.google.com/permissions
         </a>
-        . If you revoke access, we keep only the channel details already shown on your creator card until you ask us to delete
-        your account. We cannot read anything new from your YouTube account. Deleting your account removes your YouTube channel
+        . If you revoke access, we keep only the channel details already shown on your creator card until you delete your
+        account. We cannot read anything new from your YouTube account. Deleting your account removes your YouTube channel
         data from our database.
       </p>
 

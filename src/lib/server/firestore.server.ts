@@ -379,8 +379,12 @@ export async function queryPage(
   return { docs, nextId: docs.length === limit ? docs[docs.length - 1].id : null };
 }
 
-/** One page of every document in a top-level collection (admin scripts). */
-export async function listDocumentsPage(
+/**
+ * One page of documents in a collection. `parentPath` is empty for a top-level
+ * collection, or a document path such as `matches/alice_bob` for a subcollection.
+ */
+export async function listDocumentsAt(
+  parentPath: string,
   collectionId: string,
   pageSize: number,
   pageToken?: string | null,
@@ -389,7 +393,8 @@ export async function listDocumentsPage(
   const token = await accessToken(acct);
   const params = new URLSearchParams({ pageSize: String(pageSize) });
   if (pageToken) params.set("pageToken", pageToken);
-  const res = await fetch(`https://firestore.googleapis.com/v1/${databaseRoot(acct)}/${collectionId}?${params}`, {
+  const prefix = parentPath ? `${databaseRoot(acct)}/${parentPath}` : databaseRoot(acct);
+  const res = await fetch(`https://firestore.googleapis.com/v1/${prefix}/${collectionId}?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error(`Firestore list failed (${res.status}).`);
@@ -398,6 +403,73 @@ export async function listDocumentsPage(
     docs: (data.documents ?? []).map((d) => ({ id: d.name.split("/").pop() ?? "", data: decodeFields(d.fields ?? {}) })),
     nextPageToken: data.nextPageToken ?? null,
   };
+}
+
+/** One page of every document in a top-level collection (admin scripts). */
+export async function listDocumentsPage(
+  collectionId: string,
+  pageSize: number,
+  pageToken?: string | null,
+): Promise<{ docs: { id: string; data: Record<string, Plain> }[]; nextPageToken: string | null }> {
+  return listDocumentsAt("", collectionId, pageSize, pageToken);
+}
+
+/**
+ * One page of a collection where `field` array-contains `value`, ordered by document id.
+ * Used to find matches a creator belongs to (`users` array-contains uid).
+ */
+export async function queryArrayContainsPage(
+  collectionId: string,
+  field: string,
+  value: string,
+  limit: number,
+  startAfterId?: string | null,
+): Promise<{ docs: { id: string; data: Record<string, Plain> }[]; nextId: string | null }> {
+  const acct = account();
+  const token = await accessToken(acct);
+  const root = databaseRoot(acct);
+  const structuredQuery: Record<string, unknown> = {
+    from: [{ collectionId }],
+    where: { fieldFilter: { field: { fieldPath: field }, op: "ARRAY_CONTAINS", value: encode(value) } },
+    orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
+    limit,
+  };
+  if (startAfterId) {
+    structuredQuery.startAt = {
+      values: [{ referenceValue: `${root}/${collectionId}/${safeDocId(startAfterId)}` }],
+      before: false,
+    };
+  }
+  const res = await fetch(`https://firestore.googleapis.com/v1/${root}:runQuery`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery }),
+  });
+  if (!res.ok) throw new Error(`Firestore query failed (${res.status}).`);
+  const rows = (await res.json()) as { document?: { name: string; fields?: Record<string, FsValue> } }[];
+  const docs = rows.flatMap((row) =>
+    row.document ? [{ id: row.document.name.split("/").pop() ?? "", data: decodeFields(row.document.fields ?? {}) }] : [],
+  );
+  return { docs, nextId: docs.length === limit ? docs[docs.length - 1].id : null };
+}
+
+/** Delete documents by path. Missing documents are ignored. Chunked to stay under Firestore's commit limit. */
+export async function deleteDocuments(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+  const acct = account();
+  const token = await accessToken(acct);
+  const root = databaseRoot(acct);
+  for (let i = 0; i < paths.length; i += 400) {
+    const chunk = paths.slice(i, i + 400);
+    const res = await fetch(`https://firestore.googleapis.com/v1/${root}:commit`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        writes: chunk.map((path) => ({ delete: `${root}/${path}` })),
+      }),
+    });
+    if (!res.ok) throw new Error(`Firestore delete failed (${res.status}).`);
+  }
 }
 
 /**
