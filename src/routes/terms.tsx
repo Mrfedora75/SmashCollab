@@ -15,7 +15,7 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" updated="October 23, 2026">
+    <LegalPage title="Terms of Service" updated="December 25, 2026">
       <p>
         These terms apply when you use Smash Collab at smashcollab.com. By signing in you agree to them. If you do not agree,
         please do not use the service.
@@ -57,8 +57,9 @@ function TermsPage() {
 
       <H2>Deleting your account</H2>
       <p>
-        Email <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to delete your account and data, as
-        described in the Privacy Policy.
+        You can delete your account in the app from Settings or My Profile. If you cannot use that, email{" "}
+        <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we will delete your account and data, as
+        described in the Privacy Policy. Cancel any active Plus subscription in Stripe so billing stops.
       </p>
 
       <H2>No warranty</H2>

@@ -20,6 +20,7 @@ import { Route as ApiMembersRouteImport } from './routes/api/members'
 import { Route as ApiReferralsRouteImport } from './routes/api/referrals'
 import { Route as AssetsSplatRouteImport } from './routes/assets.$'
 import { Route as OwnerStatsRouteImport } from './routes/owner/stats'
+import { Route as ApiAccountDeleteRouteImport } from './routes/api/account/delete'
 import { Route as ApiAuthRestoreRouteImport } from './routes/api/auth/restore'
 import { Route as ApiFirebaseConfigRouteImport } from './routes/api/firebase/config'
 import { Route as ApiFirebaseCustomTokenRouteImport } from './routes/api/firebase/custom-token'
@@ -91,6 +92,11 @@ const AssetsSplatRoute = AssetsSplatRouteImport.update({
 const OwnerStatsRoute = OwnerStatsRouteImport.update({
   id: '/owner/stats',
   path: '/owner/stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountDeleteRoute = ApiAccountDeleteRouteImport.update({
+  id: '/api/account/delete',
+  path: '/api/account/delete',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthRestoreRoute = ApiAuthRestoreRouteImport.update({
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/api/referrals': typeof ApiReferralsRoute
   '/assets/$': typeof AssetsSplatRoute
   '/owner/stats': typeof OwnerStatsRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/auth/restore': typeof ApiAuthRestoreRoute
   '/api/firebase/config': typeof ApiFirebaseConfigRoute
   '/api/firebase/custom-token': typeof ApiFirebaseCustomTokenRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/api/referrals': typeof ApiReferralsRoute
   '/assets/$': typeof AssetsSplatRoute
   '/owner/stats': typeof OwnerStatsRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/auth/restore': typeof ApiAuthRestoreRoute
   '/api/firebase/config': typeof ApiFirebaseConfigRoute
   '/api/firebase/custom-token': typeof ApiFirebaseCustomTokenRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/api/referrals': typeof ApiReferralsRoute
   '/assets/$': typeof AssetsSplatRoute
   '/owner/stats': typeof OwnerStatsRoute
+  '/api/account/delete': typeof ApiAccountDeleteRoute
   '/api/auth/restore': typeof ApiAuthRestoreRoute
   '/api/firebase/config': typeof ApiFirebaseConfigRoute
   '/api/firebase/custom-token': typeof ApiFirebaseCustomTokenRoute
@@ -284,6 +293,7 @@ export interface FileRouteTypes {
     | '/api/referrals'
     | '/assets/$'
     | '/owner/stats'
+    | '/api/account/delete'
     | '/api/auth/restore'
     | '/api/firebase/config'
     | '/api/firebase/custom-token'
@@ -314,6 +324,7 @@ export interface FileRouteTypes {
     | '/api/referrals'
     | '/assets/$'
     | '/owner/stats'
+    | '/api/account/delete'
     | '/api/auth/restore'
     | '/api/firebase/config'
     | '/api/firebase/custom-token'
@@ -344,6 +355,7 @@ export interface FileRouteTypes {
     | '/api/referrals'
     | '/assets/$'
     | '/owner/stats'
+    | '/api/account/delete'
     | '/api/auth/restore'
     | '/api/firebase/config'
     | '/api/firebase/custom-token'
@@ -375,6 +387,7 @@ export interface RootRouteChildren {
   ApiReferralsRoute: typeof ApiReferralsRoute
   AssetsSplatRoute: typeof AssetsSplatRoute
   OwnerStatsRoute: typeof OwnerStatsRoute
+  ApiAccountDeleteRoute: typeof ApiAccountDeleteRoute
   ApiAuthRestoreRoute: typeof ApiAuthRestoreRoute
   ApiFirebaseConfigRoute: typeof ApiFirebaseConfigRoute
   ApiFirebaseCustomTokenRoute: typeof ApiFirebaseCustomTokenRoute
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       path: '/owner/stats'
       fullPath: '/owner/stats'
       preLoaderRoute: typeof OwnerStatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/account/delete': {
+      id: '/api/account/delete'
+      path: '/api/account/delete'
+      fullPath: '/api/account/delete'
+      preLoaderRoute: typeof ApiAccountDeleteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/restore': {
@@ -607,6 +627,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReferralsRoute: ApiReferralsRoute,
   AssetsSplatRoute: AssetsSplatRoute,
   OwnerStatsRoute: OwnerStatsRoute,
+  ApiAccountDeleteRoute: ApiAccountDeleteRoute,
   ApiAuthRestoreRoute: ApiAuthRestoreRoute,
   ApiFirebaseConfigRoute: ApiFirebaseConfigRoute,
   ApiFirebaseCustomTokenRoute: ApiFirebaseCustomTokenRoute,

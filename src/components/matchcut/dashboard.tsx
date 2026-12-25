@@ -5,6 +5,7 @@ import { NICHES, PROFILE_COUNTRIES, US_STATES, normalizeFilterNiche, type Profil
 import { avgViewsFigure, subscriberFigure } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { saveProfile, type DeskProfile } from "@/components/matchcut/onboarding";
+import { DeleteAccountSection } from "@/components/matchcut/delete-account";
 import { OauthNotice } from "@/components/matchcut/oauth-notice";
 import { PlusBadge } from "@/components/matchcut/plus-badge";
 import { ViewOnYouTubeLink } from "@/components/matchcut/view-on-youtube";
@@ -510,6 +511,7 @@ export function CreatorDashboard({
               ) : null}
             </div>
           ) : null}
+          <DeleteAccountSection />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

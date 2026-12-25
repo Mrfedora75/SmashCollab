@@ -17,6 +17,8 @@ await t("own profile write", assertSucceeds(setDoc(doc(A, "users/alice"), prof("
 await t("other profile write denied", assertFails(setDoc(doc(A, "users/bob"), prof("bob"))));
 await t("email field denied", assertFails(setDoc(doc(A, "users/alice"), { ...prof("alice"), email: "a@b.c" })));
 await t("own profile read", assertSucceeds(getDoc(doc(A, "users/alice"))));
+await t("other creator can't delete alice's profile", assertFails(deleteDoc(doc(B, "users/alice"))));
+await t("anon can't delete a profile", assertFails(deleteDoc(doc(anon, "users/alice"))));
 await t("other creator's profile read denied (use /api/members)", assertFails(getDoc(doc(B, "users/alice"))));
 await t("listing all profiles denied", assertFails(getDocs(collection(B, "users"))));
 await t("create without age confirmation denied", assertFails(setDoc(doc(C, "users/carol"), (({ ageConfirmed: _age, ...rest }) => rest)(prof("carol")))));
@@ -127,6 +129,7 @@ await t("other creator can't set notificationsEnabled via merge", assertFails(se
 await t("paused must be a boolean", assertFails(updateDoc(doc(A, "users/alice"), { paused: "yes" })));
 await t("pitchUsage read denied", assertFails(getDoc(doc(A, "pitchUsage/alice"))));
 await t("other collection denied", assertFails(setDoc(doc(A, "random/x"), { a: 1 })));
+await t("owner can delete own profile", assertSucceeds(deleteDoc(doc(A, "users/alice"))));
 console.log(`\n${pass} passed, ${fail} failed`);
 await env.cleanup();
 process.exit(fail ? 1 : 0);

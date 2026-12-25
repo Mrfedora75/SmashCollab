@@ -136,6 +136,13 @@ export function MatchcutApp() {
     setReviews(loadReviews());
     setPushEnabled(loadPushPref());
     setMemoryReady(true);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("deleted") === "1") {
+      setToast("Your Smash Collab account has been deleted. You can close this page or create a new profile later.");
+      params.delete("deleted");
+      const next = `${window.location.pathname}${params.toString() ? `?${params}` : ""}${window.location.hash}`;
+      window.history.replaceState(null, "", next);
+    }
   }, [hydrate]);
 
   useEffect(() => {
@@ -931,6 +938,7 @@ export function MatchcutApp() {
       onTogglePause={togglePaused}
       blocked={blocked}
       onUnblock={unblockCreator}
+      deleteAvailable={signedIn && profile != null}
     />
     {profile ? (
       <CreatorDashboard

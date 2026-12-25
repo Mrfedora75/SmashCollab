@@ -1,5 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { DeleteAccountSection } from "@/components/matchcut/delete-account";
 import { cn } from "@/lib/cn";
 
 export function PreferencesModal({
@@ -19,6 +20,7 @@ export function PreferencesModal({
   onTogglePause,
   notifySaving = false,
   notifyError = null,
+  deleteAvailable = false,
 }: {
   open: boolean;
   pushEnabled: boolean;
@@ -37,6 +39,8 @@ export function PreferencesModal({
   onTogglePause?: () => void;
   notifySaving?: boolean;
   notifyError?: string | null;
+  /** Signed-in creators can permanently delete their account from Settings. */
+  deleteAvailable?: boolean;
 }) {
   return (
     <>
@@ -147,6 +151,7 @@ export function PreferencesModal({
                 </ul>
               )}
             </section>
+            {deleteAvailable ? <DeleteAccountSection /> : null}
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
